@@ -12,8 +12,16 @@ successful import alone does not verify them. Existing demo data stays separate.
 2. Open **Import CSV data** on the empty dashboard, or **CSV Imports** in the
    sidebar. Download the customer, product and event templates. They contain
    headings only, so there are no example people or sales to accidentally import.
-3. Fill the customer template with real source records. Every listed field is
-   required. Check the accepted skin types and concerns in the import-page help.
+3. Fill the customer template with real source records. Email and names are
+   required. Skin type and concern are optional: leave the cell blank when the
+   merchant does not hold the value. Blanks are stored as "not provided" and are
+   never replaced with a guessed trait; skin-type and concern groups use only
+   supplied values and show how many customers they cover. To add profile
+   values later, import the customer file again with those cells filled: only
+   fields still "not provided" are filled, recorded values are never changed,
+   and existing customers are not duplicated. Import a concern only
+   when the merchant has a documented lawful basis for it (it can reveal health
+   information). Check the accepted values in the import-page help.
    Preview, fix any reported rows, then choose **Confirm Import**. The preview
    checks the full file and displays at most ten rows.
 4. Repeat for products. Use the product's name and category and a numeric price
@@ -55,7 +63,9 @@ separate and are not changed when saving the business profile.
   events, amount must be blank or zero; do not invent browsing events.
 - A customer needs at least two recorded CSV purchase events to qualify as a
   repeat buyer. CSV rows have no order grouping, so one row is one recorded
-  purchase event. Skin-profile segments come from the supplied customer values.
+  purchase event, and the average value tile reads "per purchase line" rather
+  than "per order". Skin-profile segments come only from supplied customer
+  values; "not provided" customers are counted in coverage, not in a group.
 - Viewer-to-buyer rate needs recorded view activity. Without it the rate is
   unavailable. A larger date range does not create activity that is absent from
   the source. Recommendations depend on the imported product/activity signals.

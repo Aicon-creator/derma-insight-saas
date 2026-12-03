@@ -419,11 +419,13 @@ const getRecommendationsForCustomer = async (req, res) => {
       },
       { $unwind: "$product" },
       {
+        // Missing profile values never match products; such customers get
+        // only products marked suitable for all skin types.
         $match: {
           $or: [
-            { "product.skinType": customer.skinType },
+            ...(customer.skinType ? [{ "product.skinType": customer.skinType }] : []),
             { "product.skinType": "all" },
-            { "product.concern": customer.concern },
+            ...(customer.concern ? [{ "product.concern": customer.concern }] : []),
           ],
         },
       },
@@ -462,12 +464,12 @@ const getRecommendationsForCustomer = async (req, res) => {
             $add: [
               { $multiply: ["$purchases", 5] },
               "$views",
-              {
-                $cond: [{ $eq: ["$skinType", customer.skinType] }, 10, 0],
-              },
-              {
-                $cond: [{ $eq: ["$concern", customer.concern] }, 10, 0],
-              },
+              customer.skinType
+                ? { $cond: [{ $eq: ["$skinType", customer.skinType] }, 10, 0] }
+                : 0,
+              customer.concern
+                ? { $cond: [{ $eq: ["$concern", customer.concern] }, 10, 0] }
+                : 0,
             ],
           },
         },
@@ -488,13 +490,7 @@ const getRecommendationsForCustomer = async (req, res) => {
           revenue: { $round: ["$revenue", 2] },
           score: 1,
           recommendationReason: {
-            $concat: [
-              "Recommended for ",
-              customer.skinType,
-              " skin with focus on ",
-              customer.concern,
-              ".",
-            ],
+            $literal: recommendationReasonFor(customer),
           },
         },
       },
@@ -516,7 +512,19 @@ const getRecommendationsForCustomer = async (req, res) => {
   }
 };
 
+// Describes which supplied profile values were matched. It states what the
+// merchant recorded, not suitability or efficacy.
+function recommendationReasonFor(customer) {
+  const parts = [];
+  if (customer.skinType) parts.push(`recorded skin type: ${customer.skinType}`);
+  if (customer.concern) parts.push(`recorded concern: ${customer.concern}`);
+  return parts.length
+    ? `Matches the customer's ${parts.join("; ")}. Ranked by recorded activity.`
+    : "No skin profile provided. Shows products marked for all skin types, ranked by recorded activity.";
+}
+
 module.exports = {
+  recommendationReasonFor,
   getPopularRecommendations,
   getAlsoViewedRecommendations,
   getAlsoBoughtRecommendations,

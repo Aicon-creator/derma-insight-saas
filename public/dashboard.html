@@ -23,7 +23,6 @@
               <span class="eyebrow">Overview</span>
               <h1>Dashboard</h1>
             </div>
-            <p class="topbar-sub">Track revenue, customer trends and product performance for your skincare business.</p>
           </div>
 
           <div class="topbar-actions">
@@ -74,111 +73,143 @@
           <small>Download the CSV templates on the import page. Each file is previewed and checked before you confirm its import.</small>
         </section>
 
-        <section class="cards-grid" aria-label="Summary metrics">
-          <div class="card stat-card">
-            <span class="stat-label">Total Customers</span>
-            <span class="stat-value" id="totalCustomers">--</span>
-            <span class="stat-caption">All time</span>
+        <section class="period-band" aria-labelledby="periodBandTitle">
+          <div class="band-header">
+            <h2 id="periodBandTitle">This period</h2>
+            <p class="band-meta" id="periodBandWindow"></p>
           </div>
 
-          <div class="card stat-card">
-            <span class="stat-label">Total Products</span>
-            <span class="stat-value" id="totalProducts">--</span>
-            <span class="stat-caption">All time</span>
-          </div>
-
-          <div class="card stat-card">
+          <div class="cards-grid kpi-grid">
+          <div class="card stat-card stat-card-accent">
             <span class="stat-label">Revenue</span>
             <span class="stat-value" id="totalRevenue">--</span>
-            <span class="stat-caption">Selected period · purchase price × quantity</span>
+            <span class="stat-caption">Price paid × quantity</span>
+            <details class="why-number" id="revenueWhy">
+              <summary>Why this number?</summary>
+              <dl class="why-list">
+                <div><dt>Window</dt><dd id="revenueWhyWindow">--</dd></div>
+                <div><dt>Purchase lines</dt><dd id="revenueWhyLines">--</dd></div>
+                <div><dt>Units</dt><dd id="revenueWhyUnits">--</dd></div>
+                <div><dt>Lines with a source order ID</dt><dd id="revenueWhyOrders">--</dd></div>
+                <div><dt>Unlinked lines</dt><dd id="revenueWhyUnlinked">--</dd></div>
+              </dl>
+              <p class="why-note">Sum of each purchase's actual selling price × quantity. Not list price, profit, margin or cash received. Check it against your source total for the same UTC window.</p>
+            </details>
           </div>
 
-          <div class="card stat-card">
-            <span class="stat-label">Conversion Rate</span>
+          <div class="card stat-card stat-card-text">
+            <span class="stat-label">Top product</span>
+            <span class="stat-value" id="topProductInsight">Loading...</span>
+            <span class="stat-caption">Highest recorded revenue</span>
+          </div>
+
+          <div class="card stat-card stat-card-wide">
+            <span class="stat-label">Viewer-to-buyer rate</span>
             <span class="stat-value" id="conversionRate">--</span>
             <span class="stat-caption" id="conversionRateCaption">
               Selected period · waiting for viewer data
             </span>
+            <details class="why-number" id="conversionWhy">
+              <summary>Why this number?</summary>
+              <dl class="why-list">
+                <div><dt>Viewers who also bought</dt><dd id="conversionWhyNumerator">--</dd></div>
+                <div><dt>Distinct recorded viewers</dt><dd id="conversionWhyDenominator">--</dd></div>
+                <div><dt>Window</dt><dd id="conversionWhyWindow">--</dd></div>
+              </dl>
+              <p class="why-note">Counts people, not sessions or checkouts, and doesn't prove the view came first. With no recorded views the rate is not available, not zero.</p>
+            </details>
           </div>
+
+          <div class="card stat-card stat-card-text">
+            <span class="stat-label" id="averagePurchaseValueLabel">Average purchase value</span>
+            <span class="stat-value" id="averagePurchaseValueInsight">Loading...</span>
+            <span class="stat-caption" id="averagePurchaseValueCaption">Revenue ÷ distinct Shopify orders or separate CSV purchases</span>
+          </div>
+          </div>
+
+          <section class="card activity-summary-card" aria-label="Commerce activity summary">
+            <div class="section-header">
+              <h3>From view to purchase</h3>
+            </div>
+            <div class="activity-summary-grid funnel-grid">
+              <div class="card activity-card">
+                <span class="activity-label">Views</span>
+                <span class="activity-value" id="activityViews">--</span>
+              </div>
+              <div class="card activity-card">
+                <span class="activity-label">Added to cart</span>
+                <span class="activity-value" id="activityAddToCart">--</span>
+              </div>
+              <div class="card activity-card">
+                <span class="activity-label">Purchase lines</span>
+                <span class="activity-value" id="activityPurchases">--</span>
+              </div>
+              <div class="card activity-card">
+                <span class="activity-label">Customers with activity</span>
+                <span class="activity-value" id="activityCustomers">--</span>
+              </div>
+              <!-- Same figure as the revenue tile; kept for scripts, not shown twice. -->
+              <div class="card activity-card" hidden>
+                <span class="activity-label">Selected-period revenue</span>
+                <span class="activity-value" id="activityRevenue">--</span>
+              </div>
+            </div>
+            <p class="section-helper" id="activityHelperText">
+              Counts reflect recorded event activity for the selected range. Conversion rate = unique viewers who also purchased ÷ unique viewers in the selected period.
+            </p>
+          </section>
+
+          <section class="card chart-card" aria-label="Revenue over time">
+            <div class="section-header">
+              <h3>Revenue by day</h3>
+            </div>
+            <p class="section-helper" id="chartHelperText">
+              Daily purchase revenue for the selected period. Dates without purchases remain visible at £0.
+            </p>
+            <div class="chart-container">
+              <canvas id="revenueChart"></canvas>
+            </div>
+            <div id="chartEmptyState" class="chart-empty hidden">No revenue data available for the selected timeframe.</div>
+          </section>
         </section>
 
-        <section class="card activity-summary-card" aria-label="Commerce activity summary">
-          <div class="section-header">
-            <h3>Commerce activity</h3>
-            <span class="badge">Selected period</span>
+        <section class="alltime-band" aria-labelledby="allTimeBandTitle">
+          <div class="band-header">
+            <h2 id="allTimeBandTitle">All time</h2>
+            <p class="band-meta">Every customer, product and event you have imported</p>
           </div>
-          <p class="section-helper" id="activityHelperText">
-            Counts reflect recorded event activity for the selected range. Conversion rate = unique viewers who also purchased ÷ unique viewers in the selected period.
-          </p>
-          <div class="activity-summary-grid">
-            <div class="card activity-card">
-              <span class="activity-label">View events</span>
-              <span class="activity-value" id="activityViews">--</span>
+
+          <div class="insights-grid">
+            <div class="card insight-card">
+              <span class="insight-label">Customers</span>
+              <span class="insight-value" id="totalCustomers">--</span>
+              <span class="insight-caption">Customer records imported</span>
             </div>
-            <div class="card activity-card">
-              <span class="activity-label">Add-to-cart events</span>
-              <span class="activity-value" id="activityAddToCart">--</span>
+
+            <div class="card insight-card">
+              <span class="insight-label">Products</span>
+              <span class="insight-value" id="totalProducts">--</span>
+              <span class="insight-caption">Products in your catalogue</span>
             </div>
-            <div class="card activity-card">
-              <span class="activity-label">Purchase events</span>
-              <span class="activity-value" id="activityPurchases">--</span>
+
+            <div class="card insight-card">
+              <span class="insight-label">Top skin type</span>
+              <span class="insight-value" id="topSkinTypeInsight">Loading...</span>
+              <span class="insight-caption" id="topSkinTypeCaption">Customers with a skin type provided · all time</span>
             </div>
-            <div class="card activity-card">
-              <span class="activity-label">Customers with activity</span>
-              <span class="activity-value" id="activityCustomers">--</span>
-            </div>
-            <div class="card activity-card">
-              <span class="activity-label">Selected-period revenue</span>
-              <span class="activity-value" id="activityRevenue">--</span>
+
+            <div class="card insight-card">
+              <span class="insight-label">Repeat buyers</span>
+              <span class="insight-value" id="repeatBuyerInsight">Loading...</span>
+              <span class="insight-caption">2+ Shopify orders or separate CSV purchases</span>
             </div>
           </div>
-        </section>
 
-        <section class="insights-grid" aria-label="Smart insights">
-          <div class="card insight-card">
-            <span class="insight-label">Top Product</span>
-            <span class="insight-value" id="topProductInsight">Loading...</span>
-            <span class="insight-caption">Selected period · highest recorded revenue</span>
-          </div>
-
-          <div class="card insight-card">
-            <span class="insight-label">Top Skin Type</span>
-            <span class="insight-value" id="topSkinTypeInsight">Loading...</span>
-            <span class="insight-caption" id="topSkinTypeCaption">Customer base · all time</span>
-          </div>
-
-          <div class="card insight-card">
-            <span class="insight-label">Average Order / Purchase Value</span>
-            <span class="insight-value" id="averagePurchaseValueInsight">Loading...</span>
-            <span class="insight-caption">Revenue ÷ distinct Shopify orders or separate CSV purchases</span>
-          </div>
-
-          <div class="card insight-card">
-            <span class="insight-label">Repeat Buyers</span>
-            <span class="insight-value" id="repeatBuyerInsight">Loading...</span>
-            <span class="insight-caption">All history · 2+ Shopify orders or separate CSV purchases</span>
-          </div>
-        </section>
-
-        <section class="card chart-card" aria-label="Revenue over time">
-          <div class="section-header">
-            <h3>Revenue Overview</h3>
-            <span class="badge">Daily totals</span>
-          </div>
-          <p class="section-helper" id="chartHelperText">
-            Daily purchase revenue for the selected period. Dates without purchases remain visible at £0.
-          </p>
-          <div class="chart-container">
-            <canvas id="revenueChart"></canvas>
-          </div>
-          <div id="chartEmptyState" class="chart-empty hidden">No revenue data available for the selected timeframe.</div>
-        </section>
-
-        <section class="card coverage-card" aria-label="Data coverage">
-          <div class="section-header">
-            <h3>Data Coverage</h3>
-            <span class="badge">Merchant scoped</span>
-          </div>
+        <details class="card coverage-card" id="coverageDetails">
+          <summary class="section-header coverage-summary">
+            <h3>Data coverage</h3>
+            <span class="coverage-hint">Check what your numbers are built from</span>
+          </summary>
           <p class="section-helper">Customer and product coverage uses all recorded history. The selected window and its observed event dates are shown separately; event dates can stay the same when no additional events fall in a wider window.</p>
           <div class="coverage-grid">
             <div class="coverage-item">
@@ -222,12 +253,13 @@
               <strong id="coverageSelectedEventRange">--</strong>
             </div>
           </div>
+        </details>
         </section>
 
         <section id="recommendations" class="card">
           <div class="section-header">
-            <h3>Data-driven Picks</h3>
-            <span class="badge">Product insights</span>
+            <h3>Data-driven picks</h3>
+            <span class="badge">Selected period</span>
           </div>
           <p class="section-helper">
             Recommendations are ranked from recorded event activity in the selected period. They are not AI-generated.
@@ -240,8 +272,8 @@
 
         <section id="customers" class="card">
           <div class="section-header">
-            <h3>Customer Intelligence</h3>
-            <span class="badge">Live segments</span>
+            <h3>Customers</h3>
+            <a class="section-link" href="./segment.html">Open segments</a>
           </div>
           <p class="section-helper" id="customerIntelligenceHelper">
             Activity status buckets are mutually exclusive. Viewed-no-purchase, repeat buyer, and high-value signals can overlap with them.
@@ -267,21 +299,21 @@
           </div>
 
           <div class="customer-section">
-            <h4>Repeat Buyers</h4>
+            <h4>Repeat buyers</h4>
             <div id="repeatBuyersList">
               <p class="empty-text">Loading...</p>
             </div>
           </div>
 
           <div class="customer-section">
-            <h4>Inactive Customers</h4>
+            <h4>Inactive customers</h4>
             <div id="inactiveUsersList">
               <p class="empty-text">Loading...</p>
             </div>
           </div>
 
           <div class="customer-section">
-            <h4>No Activity Yet</h4>
+            <h4>No activity yet</h4>
             <div id="noActivityCustomersList">
               <p class="empty-text">Loading...</p>
             </div>
@@ -290,7 +322,7 @@
 
         <section id="products" class="card panel">
           <div class="section-header">
-            <h3>Product Performance</h3>
+            <h3>Product performance</h3>
             <span class="badge">Selected period</span>
           </div>
 
