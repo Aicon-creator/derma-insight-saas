@@ -32,6 +32,7 @@ function recordPanelFailure(request, section) {
 const newMerchantState = document.getElementById("newMerchantState");
 
 const GBP_FORMAT = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+const GBP_AXIS_FORMAT = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
 function formatCurrency(value) {
   return GBP_FORMAT.format(Number(value || 0));
@@ -455,6 +456,7 @@ async function loadOverview(request) {
   } catch (error) {
     if (!isCurrentDashboardRequest(request)) return;
     recordPanelFailure(request, "Overview");
+    setText("periodBandWindow", "Window unavailable");
     console.error("OVERVIEW ERROR:", error);
 
     setValues(overviewValueIds, "Unavailable");
@@ -915,7 +917,7 @@ async function loadRevenueChart(request) {
           y: {
             beginAtZero: true,
             ticks: {
-              callback: (value) => `£${Number(value).toFixed(0)}`,
+              callback: (value) => GBP_AXIS_FORMAT.format(Number(value) || 0),
               color: "#5d6c70",
             },
             grid: {
