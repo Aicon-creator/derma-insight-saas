@@ -2600,3 +2600,84 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .sidebar .btn-logout:focus-visible, .sidebar .logout-btn:focus-visible {
   outline: none; box-shadow: 0 0 0 2px #1e2a2f, 0 0 0 4px #8fc2b4;
 }
+
+/* ==========================================================================
+   Design pass 2 (Dec 2026): scope bands, less repetition, phone density.
+   One band heading states the time scope ("This period" / "All time"), so
+   cards no longer repeat it. Revenue stays the one bold element.
+   ========================================================================== */
+.period-band, .alltime-band { display: grid; gap: 12px; margin: 0 0 32px; }
+.band-header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; flex-wrap: wrap; padding: 0 2px; }
+.band-header h2 { font-size: 1.2rem; margin: 0; }
+.band-meta { margin: 0; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.period-band > .card, .alltime-band > .card,
+body[data-di-active-nav] .period-band > .cards-grid,
+body[data-di-active-nav] .alltime-band > .insights-grid { margin: 0; }
+
+/* This period: four figures, equal height, "Why this number?" pinned low. */
+body[data-di-active-nav] .kpi-grid { grid-template-columns: 1.5fr 1fr 1fr 1fr; align-items: stretch; grid-auto-flow: row dense; }
+body[data-di-active-nav] .kpi-grid .stat-card-accent { grid-column: auto; grid-row: auto; }
+.kpi-grid .stat-card { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+.kpi-grid .stat-caption { margin-bottom: 0.5rem; }
+.kpi-grid .why-number { margin-top: auto; }
+.stat-card-text .stat-value { font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+
+/* View-to-purchase strip: one card with ruled cells, not cards in a card. */
+.activity-summary-card .section-header { margin-bottom: 0.5rem; }
+body[data-di-active-nav] .funnel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0 0 0.75rem; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.funnel-grid .activity-card { border: 0; border-radius: 0; box-shadow: none; background: var(--surface-alt); padding: 12px 16px; min-height: 0; gap: 4px; }
+.funnel-grid .activity-value { font-size: 1.5rem; }
+.activity-summary-card .section-helper, .chart-card .section-helper { margin: 0; font-size: 0.82rem; }
+.chart-card .section-helper { margin-bottom: 0.75rem; }
+
+/* All time: quieter cards, figures still easy to compare. */
+body[data-di-active-nav] .alltime-band .insights-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.alltime-band .insight-card { min-height: 0; gap: 6px; background: var(--surface); }
+.alltime-band .insight-value { font-size: 1.5rem; }
+
+/* Coverage is a reference panel: dates read as text, not headlines. */
+.coverage-item strong { font-size: 1.05rem; line-height: 1.35; }
+
+.section-link { color: var(--primary); font-weight: 600; font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Line icons in the sidebar take the link colour. */
+.nav-icon { display: inline-grid; place-items: center; flex: 0 0 20px; opacity: 0.8; }
+.nav-link.active .nav-icon, .nav-link[aria-current="page"] .nav-icon, .nav-link:hover .nav-icon { opacity: 1; }
+
+/* Status pills on customer lists: palette colours, not stock indigo. */
+.customer-segment-meta span { background: var(--primary-soft); color: var(--primary-strong); font-weight: 600; }
+
+/* Imports: empty result areas take no space until there is something to show. */
+.imports-meta:empty, .imports-preview-rows:empty, .imports-preview-errors:empty { display: none; }
+
+@media (min-width: 901px) {
+  body[data-di-active-nav] .topbar-tools { flex-wrap: nowrap; width: auto; }
+}
+@media (max-width: 1100px) {
+  body[data-di-active-nav] .kpi-grid { grid-template-columns: 1fr 1fr; }
+  body[data-di-active-nav] .alltime-band .insights-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  /* Phones: revenue and the rate (with its explanation) span the width;
+     the two short figures pair up beside each other. */
+  body[data-di-active-nav] .kpi-grid .stat-card-accent,
+  body[data-di-active-nav] .kpi-grid .stat-card:has(#conversionWhy) { grid-column: 1 / -1; }
+  body[data-di-active-nav] .funnel-grid { grid-template-columns: 1fr 1fr; }
+  body[data-di-active-nav] .customer-summary-grid { grid-template-columns: 1fr 1fr; }
+  .stat-card-text .stat-value { font-size: 1.1rem; }
+  .alltime-band .insight-value, .funnel-grid .activity-value { font-size: 1.3rem; }
+  .kpi-grid .stat-card, .alltime-band .insight-card { padding: 14px; }
+}
+.activity-card[hidden] { display: none; }
+.dashboard-filters label { white-space: nowrap; }
+@media (min-width: 901px) {
+  body[data-di-active-nav] .merchant-btn .merchant-name { max-width: 200px; }
+  body[data-di-active-nav] .merchant-btn { flex-shrink: 0; }
+}
+/* Top bar: the tools column sizes to its content, so the merchant name isn't cut. */
+@media (min-width: 1241px) {
+  body[data-di-active-nav] .topbar { grid-template-columns: minmax(0, 1fr) auto; }
+  body[data-di-active-nav] .dashboard-filters { flex: 0 0 auto; }
+}
+.customer-segment-meta { flex-shrink: 0; }
+.customer-segment-meta span { white-space: nowrap; }

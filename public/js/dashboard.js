@@ -241,7 +241,7 @@ function describeCustomerMeta(customer) {
   }
 
   if (customer.viewCount > 0 && customer.purchaseCount === 0) {
-    parts.push(`${formatCount(customer.viewCount)} views, no purchases`);
+    parts.push(`${formatCount(customer.viewCount)} ${Number(customer.viewCount) === 1 ? "view" : "views"}, no purchases`);
   }
 
   if (customer.purchaseCount >= 2) {
@@ -415,6 +415,7 @@ async function loadOverview(request) {
     setText("averagePurchaseValueLabel", averageLabel.label);
     setText("averagePurchaseValueCaption", averageLabel.caption);
     renderWhyThisNumber(summary, data.period);
+    setText("periodBandWindow", formatSelectedWindow(data.period));
     setText("topSkinTypeInsight", topSkinType.value);
     setText("topSkinTypeCaption", topSkinType.caption);
 
@@ -718,7 +719,6 @@ async function loadRecommendations(request) {
               <span>Viewer-to-buyer rate ${formatViewerRate(item)}</span>
             </div>
           </div>
-          <span class="badge recommendation-badge">Selected period</span>
         </div>
       `)
       .join("");
@@ -839,7 +839,10 @@ async function loadRevenueChart(request) {
     const rawDates = data.map((entry) => entry.date || entry._id);
     const values = data.map((entry) => Number(entry.revenue || 0));
     const purchases = data.map((entry) => Number(entry.purchases || 0));
-    const tickStep = getTickStep(request.days);
+    // Narrow charts get about four labels; the last date always shows, so drop
+    // a stepped label that would collide with it.
+    const isNarrowChart = (canvas.parentElement?.clientWidth || canvas.clientWidth || 0) < 520;
+    const tickStep = isNarrowChart ? Math.max(1, Math.ceil(labels.length / 3)) : getTickStep(request.days);
 
     if (revenueChartInstance) {
       revenueChartInstance.destroy();
@@ -853,13 +856,13 @@ async function loadRevenueChart(request) {
           {
             label: "Revenue (£)",
             data: values,
-            borderColor: "#1f7a8c",
-            backgroundColor: "rgba(31, 122, 140, 0.14)",
-            borderWidth: 3,
+            borderColor: "#2f6b5f",
+            backgroundColor: "rgba(47, 107, 95, 0.12)",
+            borderWidth: 2.5,
             tension: values.length === 1 ? 0 : 0.25,
             pointRadius: values.length === 1 ? 4 : 3,
             pointHoverRadius: 5,
-            pointBackgroundColor: "#1f7a8c",
+            pointBackgroundColor: "#2f6b5f",
             fill: true,
           },
         ],
@@ -893,14 +896,14 @@ async function loadRevenueChart(request) {
               display: false,
             },
             ticks: {
-              color: "#5c6d7d",
+              color: "#5d6c70",
               autoSkip: false,
               maxRotation: 0,
               callback: (_, index) => {
                 if (
                   index === 0 ||
                   index === labels.length - 1 ||
-                  index % tickStep === 0
+                  (index % tickStep === 0 && labels.length - 1 - index >= tickStep / 2)
                 ) {
                   return labels[index];
                 }
@@ -913,10 +916,10 @@ async function loadRevenueChart(request) {
             beginAtZero: true,
             ticks: {
               callback: (value) => `£${Number(value).toFixed(0)}`,
-              color: "#5c6d7d",
+              color: "#5d6c70",
             },
             grid: {
-              color: "rgba(148, 163, 184, 0.2)",
+              color: "rgba(30, 42, 47, 0.07)",
             },
           },
         },
