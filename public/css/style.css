@@ -2593,3 +2593,10 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .segment-coverage { color: var(--provenance); font-size: 0.85rem; font-weight: 600; margin: 0 0 0.6rem; }
 .segment-row { background: var(--surface-alt); border-color: var(--border); }
 .sidebar:not(.collapsed):not(.mobile-open) { width: 248px; flex: 0 0 248px; }
+
+/* Focus on the dark sidebar: the default ring is too faint there, and the
+   logout button rule above removed it entirely. */
+.sidebar a:focus-visible, .sidebar button:focus-visible,
+.sidebar .btn-logout:focus-visible, .sidebar .logout-btn:focus-visible {
+  outline: none; box-shadow: 0 0 0 2px #1e2a2f, 0 0 0 4px #8fc2b4;
+}
