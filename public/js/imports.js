@@ -150,6 +150,13 @@ function selectionMatchesPreview() {
 }
 
 function formatImportSummary(result, dataType) {
+  const summary = formatImportCounts(result, dataType);
+  const profilesUpdated = Number(result.profilesUpdatedCount || 0);
+  if (dataType !== "customers" || profilesUpdated === 0) return summary;
+  return `${summary} Filled missing skin type or concern for ${profilesUpdated} existing ${profilesUpdated === 1 ? "customer" : "customers"}; recorded values were not changed.`;
+}
+
+function formatImportCounts(result, dataType) {
   const labels = getDataTypeLabels(dataType);
   const importedCount = Number(result.importedCount || 0);
   const skippedCount = Number(result.skippedCount || 0);

@@ -16,7 +16,10 @@ successful import alone does not verify them. Existing demo data stays separate.
    required. Skin type and concern are optional: leave the cell blank when the
    merchant does not hold the value. Blanks are stored as "not provided" and are
    never replaced with a guessed trait; skin-type and concern groups use only
-   supplied values and show how many customers they cover. Import a concern only
+   supplied values and show how many customers they cover. To add profile
+   values later, import the customer file again with those cells filled: only
+   fields still "not provided" are filled, recorded values are never changed,
+   and existing customers are not duplicated. Import a concern only
    when the merchant has a documented lawful basis for it (it can reveal health
    information). Check the accepted values in the import-page help.
    Preview, fix any reported rows, then choose **Confirm Import**. The preview

@@ -95,6 +95,24 @@ test("blank skin profiles import as not provided and stay out of skin-type group
     for (const item of forBen.body.recommendations) {
       assert.match(item.recommendationReason, /No skin profile provided/);
     }
+
+    // A later import fills profile values that are still "not provided", but
+    // never overwrites a recorded value, and adds no customers.
+    const later = header + "ada@example.com,Ada,Stone,dry,hydration\nben@example.com,Ben,Reed,dry,\n";
+    const filled = await upload("customers", later);
+    assert.equal(filled.status, 200, JSON.stringify(filled.body));
+    assert.equal(filled.body.importedCount, 0);
+    assert.equal(filled.body.skippedCount, 2);
+    assert.equal(filled.body.profilesUpdatedCount, 1, "Only Ben had an empty field to fill");
+    const benAfter = await Customer.findOne({ email: "ben@example.com" }).lean();
+    assert.equal(benAfter.skinType, "dry");
+    assert.equal(benAfter.concern, null, "A blank cell leaves the field not provided");
+    const adaAfter = await Customer.findOne({ email: "ada@example.com" }).lean();
+    assert.equal(adaAfter.skinType, "oily", "A recorded value is never overwritten");
+    assert.equal(adaAfter.concern, "acne");
+    assert.equal((await upload("customers", later)).body.profilesUpdatedCount, 0, "Replaying the fill changes nothing");
+    const segmentsAfter = await request("/api/segments?inactiveDays=30", { token });
+    assert.deepEqual(segmentsAfter.body.profileCoverage, { skinTypeKnown: 2, concernKnown: 1, total: 2 });
   } finally {
     if (server) await new Promise(resolve => server.close(resolve));
     if (mongoose.connection.readyState === 1) await mongoose.connection.dropDatabase();
