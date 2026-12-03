@@ -178,7 +178,7 @@ function skinTypeCoverageCaption(coverage) {
   const known = Number(coverage?.known || 0);
   const total = Number(coverage?.total || 0);
   if (!total) return "Customer base · all time";
-  return `Of ${formatCount(known)} of ${formatCount(total)} customers with a skin type provided · all time`;
+  return `Share of the ${formatCount(known)} customers with a skin type provided (${formatCount(total)} in total) · all time`;
 }
 
 function formatTopSkinType(topSkinTypes, coverage) {
