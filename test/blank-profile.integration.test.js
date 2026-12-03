@@ -59,20 +59,25 @@ test("blank skin profiles import as not provided and stay out of skin-type group
     assert.equal(ben.concern, null);
     assert.equal((await upload("customers", customers)).body.importedCount, 0, "Replay adds no customers");
 
-    assert.equal((await upload("products", "name,category,price\nSerum,serum,20\nCleanser,cleanser,12\n")).status, 200);
+    assert.equal((await upload("products", "name,category,price\nSerum,serum,20\nCleanser,cleanser,12\nToner,toner,9\n")).status, 200);
     const ago = days => new Date(Date.now() - days * 86400000).toISOString();
     // Ben has no profile but buys two lines in one basket; CSV has no order grouping.
     const events = "event type,customer email,product name,occurred at,amount,event id,quantity,currency,session id\n" +
       `purchase,ben@example.com,Serum,${ago(1)},16,bp-1,2,GBP,\n` +
       `purchase,ben@example.com,Cleanser,${ago(1)},12,bp-2,1,GBP,\n` +
-      `purchase,ada@example.com,Cleanser,${ago(3)},12,bp-3,1,GBP,\n`;
+      `purchase,ada@example.com,Cleanser,${ago(3)},12,bp-3,1,GBP,\n` +
+      // A product Ben has not bought, so his recommendation list is not empty.
+      `view,ada@example.com,Toner,${ago(2)},,bp-4,,,\n`;
     const eventImport = await upload("events", events);
-    assert.equal(eventImport.status, 200, JSON.stringify(eventImport.body)); assert.equal(eventImport.body.importedCount, 3);
+    assert.equal(eventImport.status, 200, JSON.stringify(eventImport.body)); assert.equal(eventImport.body.importedCount, 4);
+    const eventReplay = await upload("events", events);
+    assert.equal(eventReplay.status, 200, JSON.stringify(eventReplay.body));
+    assert.equal(eventReplay.body.importedCount, 0, "Replaying the same events file adds no events");
 
     const overview = await request("/api/analytics/overview?days=7", { token });
     assert.equal(overview.status, 200);
     const summary = overview.body.summary;
-    assert.equal(summary.totalRevenue, 56, "£16 × 2 + £12 + £12; blank-profile sales still count");
+    assert.equal(summary.totalRevenue, 56, "£16 × 2 + £12 + £12 once, after a replay; blank-profile sales still count");
     assert.equal(summary.totalPurchases, 3); assert.equal(summary.purchasedUnits, 4);
     assert.deepEqual(summary.skinTypeCoverage, { known: 1, total: 2 });
     assert.deepEqual(summary.topSkinTypes.map(row => [row.skinType, row.percentage]), [["oily", 100]]);
@@ -86,6 +91,7 @@ test("blank skin profiles import as not provided and stay out of skin-type group
 
     const forBen = await request(`/api/recommendations/for-customer/${ben._id}`, { token });
     assert.equal(forBen.status, 200, JSON.stringify(forBen.body));
+    assert.ok(forBen.body.recommendations.length > 0, "All-skin-type products are still recommended without a profile");
     for (const item of forBen.body.recommendations) {
       assert.match(item.recommendationReason, /No skin profile provided/);
     }
