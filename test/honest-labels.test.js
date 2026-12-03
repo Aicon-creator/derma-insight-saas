@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { purchaseValueBasis } = require("../controllers/analyticsController");
+const purchaseValueBasis = require("../utils/purchaseValueBasis");
 const { recommendationReasonFor } = require("../controllers/recommendationController");
 const Customer = require("../models/Customer");
 

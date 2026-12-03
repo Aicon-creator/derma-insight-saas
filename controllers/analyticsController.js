@@ -4,6 +4,7 @@ const Event = require("../models/Event");
 
 const mongoose = require("mongoose");
 const getAnalyticsWindow = require("../utils/analyticsWindow");
+const purchaseValueBasis = require("../utils/purchaseValueBasis");
 
 function toRoundedRate(numerator, denominator) {
   if (denominator <= 0) {
@@ -72,13 +73,6 @@ function getMerchantId(req) {
   return mongoose.Types.ObjectId.isValid(String(merchantId))
     ? new mongoose.Types.ObjectId(merchantId)
     : merchantId;
-}
-
-function purchaseValueBasis(purchaseLines, orderLinkedLines) {
-  if (!purchaseLines) return "none";
-  if (orderLinkedLines === purchaseLines) return "order";
-  if (orderLinkedLines === 0) return "line";
-  return "mixed";
 }
 
 const getOverviewAnalytics = async (req, res) => {
@@ -1105,7 +1099,6 @@ const getRevenueOverTime = async (req, res) => {
 };
 
 module.exports = {
-  purchaseValueBasis,
   getOverviewAnalytics,
   getTopProducts,
   getSkinTypeAnalytics,
