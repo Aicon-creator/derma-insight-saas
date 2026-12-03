@@ -116,9 +116,9 @@ function renderCustomerList(containerId, customers, emptyMessage, badgeLabel) {
       const lastActivity = formatUtcDate(customer.lastActivityAt);
       const metaParts = [
         `${skinType} · ${concern}`,
-        customer.viewCount > 0 ? `${formatCount(customer.viewCount)} views` : null,
+        customer.viewCount > 0 ? formatCountLabel(customer.viewCount, "view") : null,
         customer.purchaseCount > 0
-          ? `${formatCount(customer.purchaseCount)} purchase events`
+          ? formatCountLabel(customer.purchaseCount, "purchase event")
           : null,
         lastActivity ? `Last activity ${lastActivity}` : null,
       ].filter(Boolean);
