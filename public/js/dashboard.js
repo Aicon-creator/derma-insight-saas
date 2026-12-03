@@ -31,8 +31,10 @@ function recordPanelFailure(request, section) {
 
 const newMerchantState = document.getElementById("newMerchantState");
 
+const GBP_FORMAT = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+
 function formatCurrency(value) {
-  return `£${Number(value || 0).toFixed(2)}`;
+  return GBP_FORMAT.format(Number(value || 0));
 }
 
 function formatCount(value) {
@@ -140,11 +142,53 @@ function formatSelectedWindow(period) {
   return start && end ? `${start} to ${end} UTC` : "Window dates unavailable";
 }
 
-function formatTopSkinType(topSkinTypes) {
+// Labels follow what the data can support: CSV rows carry no order grouping.
+const AVERAGE_VALUE_LABELS = {
+  order: { label: "Average order value", caption: "Revenue ÷ distinct source orders · selected period" },
+  line: { label: "Average per purchase line", caption: "Revenue ÷ purchase lines · CSV rows aren't grouped into orders" },
+  mixed: { label: "Average per order or CSV line", caption: "Shopify lines grouped by order; each CSV row counted separately" },
+  none: { label: "Average purchase value", caption: "No purchases in the selected period" },
+};
+
+function renderWhyThisNumber(summary, period) {
+  const windowText = formatSelectedWindow(period);
+  const lines = Number(summary.totalPurchases || 0);
+  const orderLinked = Number(summary.orderLinkedPurchaseLines || 0);
+  const guest = Number(summary.guestPurchaseLines || 0);
+  const unknownProduct = Number(summary.unknownProductPurchaseLines || 0);
+
+  setText("revenueWhyWindow", windowText);
+  setText("revenueWhyLines", formatCount(lines));
+  setText("revenueWhyUnits", formatCount(summary.purchasedUnits || 0));
+  setText("revenueWhyOrders", lines ? `${formatCount(orderLinked)} of ${formatCount(lines)}` : "None");
+  setText(
+    "revenueWhyUnlinked",
+    guest || unknownProduct
+      ? `${formatCount(guest)} without a customer · ${formatCount(unknownProduct)} without a current product`
+      : "All lines link to a customer and product"
+  );
+
+  const viewers = Number(summary.uniqueViewers || 0);
+  setText("conversionWhyNumerator", viewers ? formatCount(summary.uniquePurchasingViewers || 0) : "—");
+  setText("conversionWhyDenominator", viewers ? formatCount(viewers) : "No recorded views");
+  setText("conversionWhyWindow", windowText);
+}
+
+function skinTypeCoverageCaption(coverage) {
+  const known = Number(coverage?.known || 0);
+  const total = Number(coverage?.total || 0);
+  if (!total) return "Customer base · all time";
+  return `Of ${formatCount(known)} of ${formatCount(total)} customers with a skin type provided · all time`;
+}
+
+function formatTopSkinType(topSkinTypes, coverage) {
   if (!Array.isArray(topSkinTypes) || topSkinTypes.length === 0) {
+    const total = Number(coverage?.total || 0);
     return {
-      value: "No data",
-      caption: "Customer base · all time",
+      value: total ? "Not provided" : "No data",
+      caption: total
+        ? `No skin types supplied for ${formatCount(total)} customers`
+        : "Customer base · all time",
     };
   }
 
@@ -158,7 +202,7 @@ function formatTopSkinType(topSkinTypes) {
 
     return {
       value: `${winner.skinType} — ${winner.percentage}%`,
-      caption: "Customer base · all time",
+      caption: skinTypeCoverageCaption(coverage),
     };
   }
 
@@ -167,7 +211,7 @@ function formatTopSkinType(topSkinTypes) {
 
     return {
       value: `${labels} — ${normalized[0].percentage}% each`,
-      caption: "Customer base · all time tie",
+      caption: `Tie · ${skinTypeCoverageCaption(coverage)}`,
     };
   }
 
@@ -226,7 +270,7 @@ function renderCustomerList(containerId, customers, emptyMessage, badgeLabel) {
   container.innerHTML = customers
     .slice(0, 5)
     .map((customer) => {
-      const metaLabel = [customer.skinType || "Unknown skin", customer.concern || "Unknown concern"]
+      const metaLabel = [customer.skinType || "Skin type not provided", customer.concern || "Concern not provided"]
         .filter(Boolean)
         .join(" · ");
 
@@ -334,7 +378,7 @@ async function loadOverview(request) {
     if (!isCurrentDashboardRequest(request)) return;
     const summary = data.summary || {};
     const coverage = data.coverage || {};
-    const topSkinType = formatTopSkinType(summary.topSkinTypes);
+    const topSkinType = formatTopSkinType(summary.topSkinTypes, summary.skinTypeCoverage);
     const uniqueViewers = Number(summary.uniqueViewers || 0);
     const uniquePurchasingViewers = Number(summary.uniquePurchasingViewers || 0);
     const conversionSupportingText =
@@ -357,7 +401,7 @@ async function loadOverview(request) {
     );
     setText(
       "activityHelperText",
-      `Counts reflect recorded event activity for the selected range. Conversion rate = ${summary.conversionDefinition || "unique viewers who also purchased divided by unique viewers in the selected period."}`
+      `Counts reflect recorded event activity for the selected range. Viewer-to-buyer rate = ${summary.conversionDefinition || "unique viewers who also purchased divided by unique viewers in the selected period."}`
     );
 
     setText("activityViews", formatCount(summary.totalViews));
@@ -367,6 +411,10 @@ async function loadOverview(request) {
     setText("activityRevenue", formatCurrency(summary.totalRevenue));
 
     setText("averagePurchaseValueInsight", formatCurrency(summary.averagePurchaseValue));
+    const averageLabel = AVERAGE_VALUE_LABELS[summary.averageValueBasis] || AVERAGE_VALUE_LABELS.none;
+    setText("averagePurchaseValueLabel", averageLabel.label);
+    setText("averagePurchaseValueCaption", averageLabel.caption);
+    renderWhyThisNumber(summary, data.period);
     setText("topSkinTypeInsight", topSkinType.value);
     setText("topSkinTypeCaption", topSkinType.caption);
 

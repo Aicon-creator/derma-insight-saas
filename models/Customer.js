@@ -17,15 +17,16 @@ const customerSchema = new mongoose.Schema(
 
     skinType: {
       type: String,
+      // null = not provided by the merchant. Never default to a guessed trait.
       enum: ["oily", "dry", "combination", "normal", "sensitive"],
-      default: "normal",
+      default: null,
       index: true,
     },
 
     concern: {
       type: String,
       enum: ["acne", "hyperpigmentation", "aging", "dullness", "texture", "hydration"],
-      default: "hydration",
+      default: null,
       index: true,
     },
 

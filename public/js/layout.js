@@ -196,7 +196,7 @@
       const avatarEl = document.getElementById('merchantAvatar');
       if(nameEl) nameEl.textContent = md.businessName;
       if(avatarEl){
-        const initials = md.businessName.trim().split(/\s+/).slice(0,2).map(s=>s[0] || '').join('').toUpperCase();
+        const initials = md.businessName.trim().split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
         avatarEl.textContent = initials || 'DI';
       }
     }catch(e){/* silent */}

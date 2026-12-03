@@ -74,6 +74,13 @@ function getMerchantId(req) {
     : merchantId;
 }
 
+function purchaseValueBasis(purchaseLines, orderLinkedLines) {
+  if (!purchaseLines) return "none";
+  if (orderLinkedLines === purchaseLines) return "order";
+  if (orderLinkedLines === 0) return "line";
+  return "mixed";
+}
+
 const getOverviewAnalytics = async (req, res) => {
   try {
     const merchantId = req.merchant._id;
@@ -108,6 +115,8 @@ const getOverviewAnalytics = async (req, res) => {
           },
           guestPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $eq: ["$customerId", null] }] }, 1, 0] } },
           unknownProductPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $eq: ["$productId", null] }] }, 1, 0] } },
+          orderLinkedPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $ne: [{ $ifNull: ["$shopifyOrderId", null] }, null] }] }, 1, 0] } },
+          purchasedUnits: { $sum: { $cond: [{ $eq: ["$type", "purchase"] }, { $ifNull: ["$quantity", 1] }, 0] } },
           totalRevenue: {
             $sum: {
               $cond: [
@@ -135,6 +144,8 @@ const getOverviewAnalytics = async (req, res) => {
           totalPurchaseOrders: { $sum: { $size: { $setDifference: ["$purchaseIdentities", [null]] } } },
           guestPurchaseLines: { $sum: "$guestPurchaseLines" },
           unknownProductPurchaseLines: { $sum: "$unknownProductPurchaseLines" },
+          orderLinkedPurchaseLines: { $sum: "$orderLinkedPurchaseLines" },
+          purchasedUnits: { $sum: "$purchasedUnits" },
           totalRevenue: { $sum: "$totalRevenue" },
           uniqueViewers: { $sum: "$viewed" },
           uniquePurchasingViewers: {
@@ -281,13 +292,17 @@ const getOverviewAnalytics = async (req, res) => {
       purchaseOrders > 0
         ? Number((result.totalRevenue / purchaseOrders).toFixed(2))
         : 0;
-    const topSkinTypeCount = skinTypeCounts[0]?.count || 0;
-    const topSkinTypes = skinTypeCounts
+    // "Not provided" profiles never win "top skin type" and are excluded from its
+    // denominator; coverage is reported separately so the gap stays visible.
+    const knownSkinTypeCounts = skinTypeCounts.filter((row) => row._id != null && row._id !== "");
+    const customersWithSkinType = knownSkinTypeCounts.reduce((total, row) => total + row.count, 0);
+    const topSkinTypeCount = knownSkinTypeCounts[0]?.count || 0;
+    const topSkinTypes = knownSkinTypeCounts
       .filter((row) => row.count === topSkinTypeCount && row.count > 0)
       .map((row) => ({
-        skinType: row._id || "unknown",
+        skinType: row._id,
         count: row.count,
-        percentage: totalCustomers > 0 ? Number(((row.count / totalCustomers) * 100).toFixed(2)) : 0,
+        percentage: customersWithSkinType > 0 ? Number(((row.count / customersWithSkinType) * 100).toFixed(2)) : 0,
       }));
     const customersWithActivity = allTimeActiveCustomerIds.length;
     const productsWithActivity = allTimeActiveProductIds.length;
@@ -309,6 +324,11 @@ const getOverviewAnalytics = async (req, res) => {
         unknownProductPurchaseLines: result.unknownProductPurchaseLines || 0,
         totalRevenue: Number(result.totalRevenue.toFixed(2)),
         averagePurchaseValue,
+        // "order" only when every purchase line carries a source order ID.
+        // CSV rows have no order grouping, so their average is per purchase line.
+        averageValueBasis: purchaseValueBasis(result.totalPurchases || 0, result.orderLinkedPurchaseLines || 0),
+        orderLinkedPurchaseLines: result.orderLinkedPurchaseLines || 0,
+        purchasedUnits: result.purchasedUnits || 0,
         conversionRate,
         conversionRateRaw: conversionRate,
         conversionRateAnomaly,
@@ -321,6 +341,7 @@ const getOverviewAnalytics = async (req, res) => {
         conversionDefinition:
           "Unique viewers who also purchased divided by unique viewers in the selected period.",
         topSkinTypes,
+        skinTypeCoverage: { known: customersWithSkinType, total: totalCustomers },
 
         revenueLast7Days:
           revenueLast7.length > 0
@@ -1084,6 +1105,7 @@ const getRevenueOverTime = async (req, res) => {
 };
 
 module.exports = {
+  purchaseValueBasis,
   getOverviewAnalytics,
   getTopProducts,
   getSkinTypeAnalytics,

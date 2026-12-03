@@ -90,6 +90,7 @@ exports.getCustomerSegments = async (req, res) => {
 
     const skinTypeSegments = {};
     const concernSegments = {};
+    const profileCoverage = { skinTypeKnown: 0, concernKnown: 0, total: customers.length };
     const activeCustomers = [];
     const repeatBuyers = [];
     const inactiveCustomers = [];
@@ -101,11 +102,18 @@ exports.getCustomerSegments = async (req, res) => {
       const customerId = String(customer._id);
       const stats = statsByCustomer.get(customerId);
 
-      const skinType = customer.skinType || "Unknown";
-      const concern = customer.concern || "Unknown";
+      // null = not provided. Only supplied values form segments; coverage is counted.
+      const skinType = customer.skinType || null;
+      const concern = customer.concern || null;
 
-      skinTypeSegments[skinType] = (skinTypeSegments[skinType] || 0) + 1;
-      concernSegments[concern] = (concernSegments[concern] || 0) + 1;
+      if (skinType) {
+        skinTypeSegments[skinType] = (skinTypeSegments[skinType] || 0) + 1;
+        profileCoverage.skinTypeKnown += 1;
+      }
+      if (concern) {
+        concernSegments[concern] = (concernSegments[concern] || 0) + 1;
+        profileCoverage.concernKnown += 1;
+      }
 
       const lastActivityAt = stats?.lastActivityAt || null;
       const purchaseCount = Array.isArray(stats?.purchaseIdentities)
@@ -216,6 +224,7 @@ exports.getCustomerSegments = async (req, res) => {
       },
       skinTypeSegments,
       concernSegments,
+      profileCoverage,
       activeCustomers,
       repeatBuyers,
       inactiveCustomers,

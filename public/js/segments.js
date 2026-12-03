@@ -61,7 +61,7 @@ function formatCountLabel(count, singular, plural = `${singular}s`) {
   return `${formatCount(normalizedCount)} ${normalizedCount === 1 ? singular : plural}`;
 }
 
-function renderSegmentBreakdown(containerId, segments) {
+function renderSegmentBreakdown(containerId, segments, coverage) {
   const container = document.getElementById(containerId);
 
   if (!container) {
@@ -69,13 +69,19 @@ function renderSegmentBreakdown(containerId, segments) {
   }
 
   const entries = Object.entries(segments || {});
+  // coverage = { known, total }: customers with a supplied value / all customers.
+  const coverageNote = coverage && coverage.total
+    ? `<p class="segment-coverage">Provided for ${formatCount(coverage.known)} of ${formatCount(coverage.total)} customers. The rest are "not provided" and aren't counted in any group.</p>`
+    : "";
 
   if (!entries.length) {
-    container.innerHTML = `<p class="empty-text">No segment data available yet.</p>`;
+    container.innerHTML = coverage && coverage.total
+      ? `<p class="empty-text">No values provided yet.</p>${coverageNote}`
+      : `<p class="empty-text">No segment data available yet.</p>`;
     return;
   }
 
-  container.innerHTML = entries
+  container.innerHTML = coverageNote + entries
     .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
     .map(
       ([label, count]) => `
@@ -105,8 +111,8 @@ function renderCustomerList(containerId, customers, emptyMessage, badgeLabel) {
     .map((customer) => {
       const name = escapeHtml(customer.name || "Unnamed Customer");
       const email = escapeHtml(customer.email || "No email available");
-      const skinType = escapeHtml(customer.skinType || "Unknown skin");
-      const concern = escapeHtml(customer.concern || "Unknown concern");
+      const skinType = escapeHtml(customer.skinType || "Skin type not provided");
+      const concern = escapeHtml(customer.concern || "Concern not provided");
       const lastActivity = formatUtcDate(customer.lastActivityAt);
       const metaParts = [
         `${skinType} · ${concern}`,
@@ -192,7 +198,17 @@ function renderSegmentInsight(data) {
   const topSkinTypes = getTopSegments(data.skinTypeSegments);
   const topConcern = getTopSegment(data.concernSegments);
 
-  if (!totalCustomers || !topSkinTypes.length || !topConcern) {
+  const coverage = data.profileCoverage || {};
+  const skinTypeKnown = Number(coverage.skinTypeKnown ?? totalCustomers);
+  const concernKnown = Number(coverage.concernKnown ?? totalCustomers);
+
+  if (totalCustomers && (!topSkinTypes.length || !topConcern)) {
+    insightText.textContent =
+      `Skin profiles were provided for ${formatCount(skinTypeKnown)} of ${formatCount(totalCustomers)} customers, so skin-type and concern groups aren't shown. Activity and purchase insights still work without them.`;
+    return;
+  }
+
+  if (!totalCustomers) {
     insightText.textContent =
       "There is not enough customer data yet to generate reliable segment insights.";
     return;
@@ -202,10 +218,10 @@ function renderSegmentInsight(data) {
     topSkinTypes.length === 1
       ? `${capitalizeWords(topSkinTypes[0][0])} is your largest skin-type group`
       : `${topSkinTypes.map((entry) => capitalizeWords(entry[0])).join(" and ")} are your joint largest skin-type groups`;
-  const topSkinTypeShare = percentOf(topSkinTypes[0][1], totalCustomers);
+  const topSkinTypeShare = percentOf(topSkinTypes[0][1], skinTypeKnown);
 
   const paragraphs = [
-    `${topSkinTypeLabel} (${topSkinTypeShare}% of ${formatCount(totalCustomers)} customers each), while ${topConcern[0]} is the most common recorded concern.`,
+    `${topSkinTypeLabel} (${topSkinTypeShare}% of the ${formatCount(skinTypeKnown)} customers with a skin type provided${topSkinTypes.length > 1 ? ", each" : ""}), while ${topConcern[0]} is the most common recorded concern (${formatCount(concernKnown)} of ${formatCount(totalCustomers)} customers provided one).`,
     `${formatCountLabel(activeCustomers, "customer")} ${activeCustomers === 1 ? "is" : "are"} active inside the selected window, ${formatCountLabel(inactiveCustomers, "customer")} ${inactiveCustomers === 1 ? "has" : "have"} historical activity outside it, and ${formatCountLabel(noActivityCustomers, "customer")} ${noActivityCustomers === 1 ? "has" : "have"} no recorded event history yet.`,
   ];
 
@@ -276,8 +292,11 @@ async function loadSegments() {
         "Activity buckets are mutually exclusive. Viewed-no-purchase, repeat-buyer, and high-value lists can overlap with them."
     );
 
-    renderSegmentBreakdown("skinTypeSegmentsList", data.skinTypeSegments);
-    renderSegmentBreakdown("concernSegmentsList", data.concernSegments);
+    const profileCoverage = data.profileCoverage;
+    renderSegmentBreakdown("skinTypeSegmentsList", data.skinTypeSegments,
+      profileCoverage && { known: profileCoverage.skinTypeKnown, total: profileCoverage.total });
+    renderSegmentBreakdown("concernSegmentsList", data.concernSegments,
+      profileCoverage && { known: profileCoverage.concernKnown, total: profileCoverage.total });
 
     renderCustomerList(
       "activeCustomersList",

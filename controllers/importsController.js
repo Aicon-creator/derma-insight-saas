@@ -24,6 +24,11 @@ const REQUIRED_COLUMNS_BY_TYPE = {
   products: ["name", "category", "price"],
   events: ["event type", "customer email", "product name", "occurred at", "amount"]
 };
+// Profile columns must be present in the header, but a blank cell means
+// "not provided". Blanks are stored as null and are never replaced with a guess.
+const OPTIONAL_VALUE_COLUMNS_BY_TYPE = {
+  customers: new Set(["skin type", "concern"])
+};
 const EVENT_TYPES = new Set(Event.schema.path("type")?.enumValues || ["view", "add_to_cart", "purchase"]);
 const EVENT_ALLOWED_CURRENCIES = new Set(["GBP"]);
 const STRICT_ISO_8601_WITH_TIMEZONE_PATTERN =
@@ -37,10 +42,10 @@ const CUSTOMER_FIELD_LIMITS = {
   "skin type": 32,
   concern: 64
 };
-const CUSTOMER_SKIN_TYPES = (Customer.schema.path("skinType")?.enumValues || []).map((value) =>
+const CUSTOMER_SKIN_TYPES = (Customer.schema.path("skinType")?.enumValues || []).filter((value) => value != null).map((value) =>
   String(value).trim().toLowerCase()
 );
-const CUSTOMER_CONCERNS = (Customer.schema.path("concern")?.enumValues || []).map((value) =>
+const CUSTOMER_CONCERNS = (Customer.schema.path("concern")?.enumValues || []).filter((value) => value != null).map((value) =>
   String(value).trim().toLowerCase()
 );
 const PRODUCT_CATEGORIES = (Product.schema.path("category")?.enumValues || []).map((value) =>
@@ -437,6 +442,10 @@ function validateRows(dataType, rows) {
 
     requiredColumns.forEach((column) => {
       if (dataType === EVENT_IMPORT_DATA_TYPE && column === "amount") {
+        return;
+      }
+
+      if (OPTIONAL_VALUE_COLUMNS_BY_TYPE[dataType]?.has(column)) {
         return;
       }
 
@@ -920,8 +929,8 @@ function mapCustomerRowToDocument(row, merchantId) {
     email: normalizeEmail(row.email),
     firstName: normalizeText(row["first name"]),
     lastName: normalizeText(row["last name"]),
-    skinType: normalizeEnumValue(row["skin type"]),
-    concern: normalizeEnumValue(row.concern)
+    skinType: isEmpty(row["skin type"]) ? null : normalizeEnumValue(row["skin type"]),
+    concern: isEmpty(row.concern) ? null : normalizeEnumValue(row.concern)
   };
 }
 
