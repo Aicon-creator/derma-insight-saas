@@ -7,6 +7,7 @@ const options = {
   message: { message: "Too many recovery attempts. Please wait 15 minutes before trying again." }
 };
 
+const recoveryStatusLimiter = rateLimit({ ...options, max: 60 });
 const requestResetLimiter = rateLimit({ ...options, max: 5 });
 const completeResetLimiter = rateLimit({ ...options, max: 10 });
-module.exports = { requestResetLimiter, completeResetLimiter };
+module.exports = { recoveryStatusLimiter, requestResetLimiter, completeResetLimiter };

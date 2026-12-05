@@ -287,3 +287,20 @@ test("recovery state is private, session claims are checked, and no account-dele
   assert.doesNotMatch(JSON.stringify(current.body), /passwordReset|sessionVersion/); assert.ok(!JSON.stringify(current.body).includes(data.token));
   for (const version of [-1, "0", 1.5, 1]) assert.equal((await profile(session(firstId, version))).status, 401);
 });
+
+test("recovery requests do not use up the sign-in limit", async () => {
+  const login = () => request("/api/merchants/auth/login", { body: { email: records[0].email, password: oldPassword } });
+  const first = await login();
+  assert.equal(first.status, 200);
+  const before = Number(first.headers.get("ratelimit-remaining"));
+  assert.ok(Number.isInteger(before), "sign-in responses carry the sign-in limit");
+  for (let i = 0; i < 3; i += 1) {
+    const status = await request("/api/merchants/auth/password-recovery", { method: "GET" });
+    assert.equal(status.status, 200);
+  }
+  assert.equal((await forgot("owner0@example.com")).status, 202);
+  await recovery.waitForBackgroundJobs();
+  const second = await login();
+  assert.equal(second.status, 200);
+  assert.equal(Number(second.headers.get("ratelimit-remaining")), before - 1, "only the sign-in itself counts");
+});

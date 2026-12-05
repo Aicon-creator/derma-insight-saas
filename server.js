@@ -130,7 +130,7 @@ const shopifyRoutes = require("./routes/shopifyRoutes");
 const importsRoutes = require("./routes/importsRoutes");
 
 app.use("/api/auth", authLimiter, authRoutes);
-app.use("/api/merchants/auth", authLimiter, merchantAuthRoutes);
+app.use("/api/merchants/auth", merchantAuthRoutes);
 app.use("/api", apiLimiter);
 app.use("/api/merchants", merchantRoutes);
 app.use("/api/sim", simRoutes);
