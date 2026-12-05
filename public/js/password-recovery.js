@@ -72,7 +72,7 @@
     } else {
       if (!proof) { status.textContent = invalidLink; ready = false; setBusy(false); return; }
       if (password.value.length < 8 || !password.value.trim() || new TextEncoder().encode(password.value).length > 72) {
-        status.textContent = "Use a password of at least 8 characters and at most 72 UTF-8 bytes."; return;
+        status.textContent = "Use a password of 8 to 72 characters. Accented letters and emoji count as more than one."; return;
       }
       if (password.value !== confirmation.value) {
         status.textContent = "Passwords do not match."; return;

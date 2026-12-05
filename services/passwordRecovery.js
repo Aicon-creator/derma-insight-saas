@@ -55,7 +55,7 @@ function resetDetails(body) {
     throw new AppError(INVALID_LINK_MESSAGE, 400);
   }
   if (typeof password !== "string" || password.length < 8 || !password.trim() || Buffer.byteLength(password, "utf8") > 72) {
-    throw new AppError("Use a password of at least 8 characters and at most 72 UTF-8 bytes.", 400);
+    throw new AppError("Use a password of 8 to 72 characters. Accented letters and emoji count as more than one.", 400);
   }
   return { id, token, password };
 }
