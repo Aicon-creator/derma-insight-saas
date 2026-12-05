@@ -46,9 +46,10 @@ signupForm.addEventListener("submit", async function (event) {
     return;
   }
 
-  if (password.length < 8) {
+  // Same rule as the server (utils/passwordPolicy.js).
+  if (password.length < 8 || !password.trim() || new TextEncoder().encode(password).length > 72) {
     showMessage(
-      "Password must be at least 8 characters.",
+      "Use a password of 8 to 72 characters. Accented letters and emoji count as more than one.",
       "error"
     );
     return;

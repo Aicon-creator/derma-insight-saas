@@ -4,9 +4,25 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
+const { isAcceptablePassword, PASSWORD_RULE_MESSAGE } = require("../utils/passwordPolicy");
 
-const generateToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+const generateToken = (id, sessionVersion = 0) =>
+  jwt.sign({ id, sv: sessionVersion }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
+// Signing in proves the merchant knows their password, so an unused reset
+// link is no longer needed. Cancel it so it cannot be used by anyone else who
+// can read the inbox. The request time stays, so the cooldown still applies.
+async function cancelPendingPasswordReset(merchantId) {
+  try {
+    await Merchant.updateOne(
+      { _id: merchantId, passwordResetTokenHash: { $exists: true } },
+      { $unset: { passwordResetTokenHash: "", passwordResetExpiresAt: "" } }
+    );
+  } catch {
+    // Never block a valid sign-in on this; the link still expires in 15 minutes.
+    console.warn("PASSWORD_RESET_CANCEL_UNCONFIRMED");
+  }
+}
 
 const registerMerchant = asyncHandler(async (req, res) => {
   const { businessName, ownerName, email, password } = req.body;
@@ -15,8 +31,8 @@ const registerMerchant = asyncHandler(async (req, res) => {
     throw new AppError("All fields are required", 400);
   }
 
-  if (password.length < 8) {
-    throw new AppError("Password must be at least 8 characters", 400);
+  if (!isAcceptablePassword(password)) {
+    throw new AppError(PASSWORD_RULE_MESSAGE, 400);
   }
 
   const exists = await Merchant.findOne({ email });
@@ -36,7 +52,7 @@ const registerMerchant = asyncHandler(async (req, res) => {
     businessName: newMerchant.businessName,
     ownerName: newMerchant.ownerName,
     email: newMerchant.email,
-    token: generateToken(newMerchant._id),
+    token: generateToken(newMerchant._id, newMerchant.sessionVersion),
   });
 });
 
@@ -52,12 +68,14 @@ const loginMerchant = asyncHandler(async (req, res) => {
     throw new AppError("Invalid credentials", 400);
   }
 
+  await cancelPendingPasswordReset(foundMerchant._id);
+
   res.json({
     _id: foundMerchant._id,
     businessName: foundMerchant.businessName,
     ownerName: foundMerchant.ownerName,
     email: foundMerchant.email,
-    token: generateToken(foundMerchant._id),
+    token: generateToken(foundMerchant._id, foundMerchant.sessionVersion),
   });
 });
 
