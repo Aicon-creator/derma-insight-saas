@@ -4,6 +4,7 @@
   const fields = document.getElementById("recoveryFields");
   const submit = document.getElementById("recoverySubmit");
   const status = document.getElementById("recoveryStatus");
+  const intro = document.getElementById("recoveryIntro") || document.getElementById("passwordHelp");
   const email = document.getElementById("email");
   const password = document.getElementById("password");
   const confirmation = document.getElementById("confirmPassword");
@@ -29,6 +30,10 @@
   function setBusy(value) {
     busy = value;
     fields.disabled = value || !ready || completed;
+    // Show the form only while it can be used. When recovery is off, the link
+    // is invalid or the change is done, the status message explains why.
+    form.hidden = !ready || completed;
+    if (intro) intro.hidden = form.hidden;
     submit.disabled = fields.disabled;
     form.setAttribute("aria-busy", String(value));
     submit.textContent = completed ? "Password changed" : value ? "Please wait…" : mode === "reset" ? "Change password" : "Send reset link";
