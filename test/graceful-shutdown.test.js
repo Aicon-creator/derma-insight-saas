@@ -27,7 +27,10 @@ test("shutdown gives up waiting after the timeout and still closes the database"
   let databaseClosed = false;
   const shutdown = createShutdown({
     server: { close(callback) { callback(); } },
-    waitForJobs: () => new Promise(() => {}),
+    // A slow email: a real timer that outlasts the shutdown timeout. (A promise
+    // that never settles would leave Node 22's test runner with an empty event
+    // loop, and it cancels the test.)
+    waitForJobs: () => new Promise(resolve => setTimeout(resolve, 300)),
     closeDatabase: async () => { databaseClosed = true; },
     timeoutMs: 20,
     log,
