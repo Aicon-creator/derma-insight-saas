@@ -196,9 +196,25 @@ async function startServer() {
 
   const PORT = process.env.PORT || 5000;
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const server = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Server running on port ${PORT}`);
   });
+
+  // On a deploy or restart, send any queued password-reset emails before
+  // exiting instead of dropping them.
+  const mongoose = require("mongoose");
+  const { createShutdown } = require("./utils/gracefulShutdown");
+  const { waitForBackgroundJobs } = require("./services/passwordRecovery");
+  const shutdown = createShutdown({
+    server,
+    waitForJobs: waitForBackgroundJobs,
+    closeDatabase: () => mongoose.connection.close(),
+  });
+  for (const signal of ["SIGTERM", "SIGINT"]) {
+    process.once(signal, () => {
+      shutdown(signal).finally(() => process.exit(0));
+    });
+  }
 }
 
 if (require.main === module) {
