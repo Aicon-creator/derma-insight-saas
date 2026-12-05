@@ -12,7 +12,7 @@ const merchantSchema = new mongoose.Schema(
       lowercase: true,
       match: [/^\S+@\S+\.\S+$/, "Please enter a valid email"],
     },
-    password: { type: String, required: true, minlength: 6 },
+    password: { type: String, required: true, minlength: 8 },
     // Missing versions on existing accounts mean zero. A completed recovery
     // increments this value so previously issued JWTs stop authenticating.
     sessionVersion: { type: Number, default: 0, min: 0, validate: Number.isSafeInteger },

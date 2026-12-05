@@ -327,3 +327,20 @@ test("signing in cancels an unused reset link; a wrong password does not", async
   assert.equal((await reset({ id: link.id, token: link.token, password: "new-isolated-password" })).status, 400);
   assert.equal(records[0].password, oldHash);
 });
+
+test("sign-up uses the same password rule as reset", async () => {
+  const { isAcceptablePassword } = require("../utils/passwordPolicy");
+  for (const [password, ok] of [["x".repeat(8), true], ["x".repeat(72), true], ["x".repeat(7), false],
+    ["x".repeat(73), false], [" ".repeat(10), false], ["é".repeat(37), false], [["array-password"], false], [undefined, false]]) {
+    assert.equal(isAcceptablePassword(password), ok, JSON.stringify(password));
+    const valid = { id: firstId, token: "a".repeat(64) };
+    if (ok) assert.equal(recovery.resetDetails({ ...valid, password }).password, password);
+    else assert.throws(() => recovery.resetDetails({ ...valid, password }), error => error.statusCode === 400);
+  }
+  mock.method(Merchant, "create", async () => { throw new Error("must not create an account with a refused password"); });
+  for (const password of ["x".repeat(73), " ".repeat(10), "é".repeat(37), "short"]) {
+    const result = await request("/api/merchants/auth/register", { body: { businessName: "B", ownerName: "O", email: "new@example.com", password } });
+    assert.equal(result.status, 400, JSON.stringify(password));
+    assert.match(result.body.message, /8 to 72 characters/);
+  }
+});

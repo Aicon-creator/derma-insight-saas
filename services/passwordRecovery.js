@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 const bcrypt = require("bcryptjs");
 const Merchant = require("../models/Merchant");
 const AppError = require("../utils/AppError");
+const { isAcceptablePassword, PASSWORD_RULE_MESSAGE } = require("../utils/passwordPolicy");
 
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const TOKEN = /^[a-f0-9]{64}$/;
@@ -54,8 +55,8 @@ function resetDetails(body) {
   if (typeof id !== "string" || !MERCHANT_ID.test(id) || typeof token !== "string" || !TOKEN.test(token)) {
     throw new AppError(INVALID_LINK_MESSAGE, 400);
   }
-  if (typeof password !== "string" || password.length < 8 || !password.trim() || Buffer.byteLength(password, "utf8") > 72) {
-    throw new AppError("Use a password of 8 to 72 characters. Accented letters and emoji count as more than one.", 400);
+  if (!isAcceptablePassword(password)) {
+    throw new AppError(PASSWORD_RULE_MESSAGE, 400);
   }
   return { id, token, password };
 }

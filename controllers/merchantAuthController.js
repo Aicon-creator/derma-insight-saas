@@ -4,6 +4,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
+const { isAcceptablePassword, PASSWORD_RULE_MESSAGE } = require("../utils/passwordPolicy");
 
 const generateToken = (id, sessionVersion = 0) =>
   jwt.sign({ id, sv: sessionVersion }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -30,8 +31,8 @@ const registerMerchant = asyncHandler(async (req, res) => {
     throw new AppError("All fields are required", 400);
   }
 
-  if (password.length < 8) {
-    throw new AppError("Password must be at least 8 characters", 400);
+  if (!isAcceptablePassword(password)) {
+    throw new AppError(PASSWORD_RULE_MESSAGE, 400);
   }
 
   const exists = await Merchant.findOne({ email });
