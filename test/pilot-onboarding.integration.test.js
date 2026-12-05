@@ -208,6 +208,14 @@ test("first merchant: registration, persistent profile, CSV imports, date filter
     assert.equal((await request("/api/analytics/overview?days=90", { token: recovered.body.token })).body.summary.totalRevenue, 96.98);
     assert.equal(await Event.countDocuments(), 6); assert.equal(deliveries.length, 3);
     assert.match(deliveries[2].subject, /was changed/); assert.ok(!deliveries[2].text.includes(winner));
+    // A normal sign-in cancels a pending reset link but keeps the request cooldown.
+    const otherLogin = await request("/api/merchants/auth/login", { method: "POST", json: { email: "second-pilot@example.com", password: "isolated-pilot-password" } });
+    assert.equal(otherLogin.status, 200, JSON.stringify(otherLogin.body));
+    const cancelled = await Merchant.findById(otherProof.id).select("+passwordResetTokenHash +passwordResetExpiresAt +passwordResetRequestedAt").lean();
+    assert.equal(cancelled.passwordResetTokenHash, undefined); assert.equal(cancelled.passwordResetExpiresAt, undefined);
+    assert.deepEqual(cancelled.passwordResetRequestedAt, otherBefore.passwordResetRequestedAt);
+    assert.equal((await change(otherProof, "must-not-use-cancelled-link")).status, 400);
+    assert.equal(cancelled.sessionVersion, otherBefore.sessionVersion, "Cancelling a link does not sign the merchant out");
   } finally {
     await recovery.waitForBackgroundJobs(); mock.restoreAll();
     if (server) await new Promise(resolve => server.close(resolve));

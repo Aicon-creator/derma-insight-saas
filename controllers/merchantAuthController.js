@@ -8,6 +8,21 @@ const AppError = require("../utils/AppError");
 const generateToken = (id, sessionVersion = 0) =>
   jwt.sign({ id, sv: sessionVersion }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
+// Signing in proves the merchant knows their password, so an unused reset
+// link is no longer needed. Cancel it so it cannot be used by anyone else who
+// can read the inbox. The request time stays, so the cooldown still applies.
+async function cancelPendingPasswordReset(merchantId) {
+  try {
+    await Merchant.updateOne(
+      { _id: merchantId, passwordResetTokenHash: { $exists: true } },
+      { $unset: { passwordResetTokenHash: "", passwordResetExpiresAt: "" } }
+    );
+  } catch {
+    // Never block a valid sign-in on this; the link still expires in 15 minutes.
+    console.warn("PASSWORD_RESET_CANCEL_UNCONFIRMED");
+  }
+}
+
 const registerMerchant = asyncHandler(async (req, res) => {
   const { businessName, ownerName, email, password } = req.body;
 
@@ -51,6 +66,8 @@ const loginMerchant = asyncHandler(async (req, res) => {
   if (!foundMerchant || !isMatch) {
     throw new AppError("Invalid credentials", 400);
   }
+
+  await cancelPendingPasswordReset(foundMerchant._id);
 
   res.json({
     _id: foundMerchant._id,

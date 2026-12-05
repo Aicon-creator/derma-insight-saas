@@ -62,6 +62,11 @@ beforeEach(async () => {
   mock.method(Merchant, "find", filter => query(() => findWork(filter)));
   mock.method(Merchant, "findById", id => query(() => records.find(record => record._id === String(id)) || null));
   mock.method(Merchant, "findOne", filter => query(() => records.find(record => matches(record, filter)) || null));
+  mock.method(Merchant, "updateOne", (filter, update) => query(() => {
+    const record = records.find(item => matches(item, filter));
+    if (record) for (const field of Object.keys(update.$unset || {})) delete record[field];
+    return { matchedCount: record ? 1 : 0 };
+  }));
   mock.method(Merchant, "findOneAndUpdate", (filter, update, options) => query(() => {
     beforeWrite?.(filter, update);
     writes.push({ filter, update, options });
@@ -247,6 +252,11 @@ test("expiry is rechecked after password hashing, not only at the initial token 
 test("an unconfirmed write returns a safe 503, not a claim that the original password remains", async () => {
   const data = await issued();
   Merchant.findOneAndUpdate.mock.restore();
+  mock.method(Merchant, "updateOne", (filter, update) => query(() => {
+    const record = records.find(item => matches(item, filter));
+    if (record) for (const field of Object.keys(update.$unset || {})) delete record[field];
+    return { matchedCount: record ? 1 : 0 };
+  }));
   mock.method(Merchant, "findOneAndUpdate", (filter, update) => query(() => {
     const record = records.find(item => matches(item, filter));
     Object.assign(record, update.$set); record.sessionVersion += 1;
@@ -303,4 +313,17 @@ test("recovery requests do not use up the sign-in limit", async () => {
   const second = await login();
   assert.equal(second.status, 200);
   assert.equal(Number(second.headers.get("ratelimit-remaining")), before - 1, "only the sign-in itself counts");
+});
+
+test("signing in cancels an unused reset link; a wrong password does not", async () => {
+  const link = await issued();
+  const login = password => request("/api/merchants/auth/login", { body: { email: records[0].email, password } });
+  assert.equal((await login("not-the-password")).status, 400);
+  assert.ok(records[0].passwordResetTokenHash, "a failed sign-in leaves the link alone");
+  assert.equal((await login(oldPassword)).status, 200);
+  assert.equal(records[0].passwordResetTokenHash, undefined);
+  assert.equal(records[0].passwordResetExpiresAt, undefined);
+  assert.ok(records[0].passwordResetRequestedAt, "the request cooldown is kept");
+  assert.equal((await reset({ id: link.id, token: link.token, password: "new-isolated-password" })).status, 400);
+  assert.equal(records[0].password, oldHash);
 });
