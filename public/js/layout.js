@@ -4,13 +4,23 @@
   const SIDEBAR_KEY = 'di_sidebar_collapsed';
   const MOBILE_LAYOUT_QUERY = "(max-width: 900px), (max-width: 1024px) and (max-height: 500px) and (orientation: landscape)";
   const mobileLayoutQueryList = window.matchMedia(MOBILE_LAYOUT_QUERY);
+  // 20px line icons drawn in currentColor, so they follow the nav text colour.
+  const ICON_PATHS = {
+    overview: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-3H4z"/>',
+    products: '<path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z"/><path d="M7 12h10"/>',
+    recommendations: '<path d="M4 6h10M4 12h10M4 18h7"/><path d="M16 15l2 2 4-4"/>',
+    customers: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.7c1.6.6 2.6 2 3 4.3"/>',
+    segments: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+    imports: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'
+  };
+  const navIcon = (key) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[key] || ''}</svg>`;
   const SIDEBAR_ITEMS = [
-    { key: "overview", href: "./dashboard.html", icon: "🏠", label: "Overview" },
-    { key: "products", href: "./dashboard.html#products", icon: "🧴", label: "Products" },
-    { key: "recommendations", href: "./dashboard.html#recommendations", icon: "💡", label: "Recommendations" },
-    { key: "customers", href: "./dashboard.html#customers", icon: "👥", label: "Customers" },
-    { key: "segments", href: "./segment.html", icon: "📊", label: "Segments" },
-    { key: "imports", href: "./imports.html", icon: "📥", label: "CSV Imports" }
+    { key: "overview", href: "./dashboard.html", icon: navIcon("overview"), label: "Overview" },
+    { key: "products", href: "./dashboard.html#products", icon: navIcon("products"), label: "Products" },
+    { key: "recommendations", href: "./dashboard.html#recommendations", icon: navIcon("recommendations"), label: "Recommendations" },
+    { key: "customers", href: "./dashboard.html#customers", icon: navIcon("customers"), label: "Customers" },
+    { key: "segments", href: "./segment.html", icon: navIcon("segments"), label: "Segments" },
+    { key: "imports", href: "./imports.html", icon: navIcon("imports"), label: "CSV imports" }
   ];
 
   function bindMobileSidebarLinks(){
@@ -196,7 +206,7 @@
       const avatarEl = document.getElementById('merchantAvatar');
       if(nameEl) nameEl.textContent = md.businessName;
       if(avatarEl){
-        const initials = md.businessName.trim().split(/\s+/).slice(0,2).map(s=>s[0] || '').join('').toUpperCase();
+        const initials = md.businessName.trim().split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
         avatarEl.textContent = initials || 'DI';
       }
     }catch(e){/* silent */}

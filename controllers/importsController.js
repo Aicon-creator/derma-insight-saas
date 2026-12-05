@@ -24,6 +24,11 @@ const REQUIRED_COLUMNS_BY_TYPE = {
   products: ["name", "category", "price"],
   events: ["event type", "customer email", "product name", "occurred at", "amount"]
 };
+// Profile columns must be present in the header, but a blank cell means
+// "not provided". Blanks are stored as null and are never replaced with a guess.
+const OPTIONAL_VALUE_COLUMNS_BY_TYPE = {
+  customers: new Set(["skin type", "concern"])
+};
 const EVENT_TYPES = new Set(Event.schema.path("type")?.enumValues || ["view", "add_to_cart", "purchase"]);
 const EVENT_ALLOWED_CURRENCIES = new Set(["GBP"]);
 const STRICT_ISO_8601_WITH_TIMEZONE_PATTERN =
@@ -37,10 +42,10 @@ const CUSTOMER_FIELD_LIMITS = {
   "skin type": 32,
   concern: 64
 };
-const CUSTOMER_SKIN_TYPES = (Customer.schema.path("skinType")?.enumValues || []).map((value) =>
+const CUSTOMER_SKIN_TYPES = (Customer.schema.path("skinType")?.enumValues || []).filter((value) => value != null).map((value) =>
   String(value).trim().toLowerCase()
 );
-const CUSTOMER_CONCERNS = (Customer.schema.path("concern")?.enumValues || []).map((value) =>
+const CUSTOMER_CONCERNS = (Customer.schema.path("concern")?.enumValues || []).filter((value) => value != null).map((value) =>
   String(value).trim().toLowerCase()
 );
 const PRODUCT_CATEGORIES = (Product.schema.path("category")?.enumValues || []).map((value) =>
@@ -437,6 +442,10 @@ function validateRows(dataType, rows) {
 
     requiredColumns.forEach((column) => {
       if (dataType === EVENT_IMPORT_DATA_TYPE && column === "amount") {
+        return;
+      }
+
+      if (OPTIONAL_VALUE_COLUMNS_BY_TYPE[dataType]?.has(column)) {
         return;
       }
 
@@ -920,8 +929,8 @@ function mapCustomerRowToDocument(row, merchantId) {
     email: normalizeEmail(row.email),
     firstName: normalizeText(row["first name"]),
     lastName: normalizeText(row["last name"]),
-    skinType: normalizeEnumValue(row["skin type"]),
-    concern: normalizeEnumValue(row.concern)
+    skinType: isEmpty(row["skin type"]) ? null : normalizeEnumValue(row["skin type"]),
+    concern: isEmpty(row.concern) ? null : normalizeEnumValue(row.concern)
   };
 }
 
@@ -949,11 +958,58 @@ const previewCsvImport = asyncHandler(async (req, res) => {
 });
 
 async function importCustomers(importPreview, merchantId) {
-  return importIdentityRows({
-    model: Customer, field: "email", merchantId,
-    documents: importPreview.rows.map((row) => mapCustomerRowToDocument(row, merchantId)),
+  const documents = importPreview.rows.map((row) => mapCustomerRowToDocument(row, merchantId));
+  const result = await importIdentityRows({
+    model: Customer, field: "email", merchantId, documents,
     dataType: importPreview.dataType, fileName: importPreview.fileName
   });
+  if (result.statusCode !== 200) return result;
+  return fillMissingCustomerProfiles(result, documents, merchantId);
+}
+
+const PROFILE_FIELDS = ["skinType", "concern"];
+
+// Skin profiles are optional, so a merchant may import customers first and
+// supply skin type or concern later. A later import may fill a field that is
+// still "not provided" (null). It never overwrites a value already recorded,
+// and it never changes names or identities.
+async function fillMissingCustomerProfiles(result, documents, merchantId) {
+  const body = { ...result.body, profilesUpdatedCount: 0 };
+  const supplied = new Map(documents
+    .filter((document) => PROFILE_FIELDS.some((field) => document[field] != null))
+    .map((document) => [document.email, document]));
+  if (!supplied.size) return { ...result, body };
+
+  const operations = [];
+  try {
+    const existing = await Customer.find(
+      { merchantId, email: { $in: [...supplied.keys()] } },
+      { _id: 1, email: 1, skinType: 1, concern: 1 }
+    ).lean();
+    for (const customer of existing) {
+      const document = supplied.get(customer.email);
+      const $set = {};
+      for (const field of PROFILE_FIELDS) {
+        if (customer[field] == null && document?.[field] != null) $set[field] = document[field];
+      }
+      if (!Object.keys($set).length) continue;
+      // The null conditions keep a concurrent write from being overwritten.
+      const filter = { _id: customer._id, merchantId };
+      for (const field of Object.keys($set)) filter[field] = null;
+      operations.push({ updateOne: { filter, update: { $set: { ...$set, updatedAt: new Date() } }, timestamps: false } });
+    }
+    if (!operations.length) return { ...result, body };
+    const write = await Customer.bulkWrite(operations, { ordered: false });
+    body.profilesUpdatedCount = Number(write?.modifiedCount || 0);
+  } catch {
+    return { statusCode: 503, body: { ...body,
+      message: `Customer import saved its new customers, but skin type and concern values for existing customers could not be saved. Import the same file again to retry; that changes nothing else.`,
+      errors: [{ row: 1, column: "file", message: "Profile values for existing customers could not be saved." }] } };
+  }
+  if (body.profilesUpdatedCount > 0) {
+    body.message = `${body.message} Filled missing skin type or concern for ${body.profilesUpdatedCount} existing customer${body.profilesUpdatedCount === 1 ? "" : "s"}.`;
+  }
+  return { ...result, body };
 }
 
 async function importProducts(importPreview, merchantId) {

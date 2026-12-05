@@ -61,7 +61,7 @@ function formatCountLabel(count, singular, plural = `${singular}s`) {
   return `${formatCount(normalizedCount)} ${normalizedCount === 1 ? singular : plural}`;
 }
 
-function renderSegmentBreakdown(containerId, segments) {
+function renderSegmentBreakdown(containerId, segments, coverage) {
   const container = document.getElementById(containerId);
 
   if (!container) {
@@ -69,13 +69,19 @@ function renderSegmentBreakdown(containerId, segments) {
   }
 
   const entries = Object.entries(segments || {});
+  // coverage = { known, total }: customers with a supplied value / all customers.
+  const coverageNote = coverage && coverage.total
+    ? `<p class="segment-coverage">Provided for ${formatCount(coverage.known)} of ${formatCount(coverage.total)} customers. The rest are "not provided" and aren't counted in any group.</p>`
+    : "";
 
   if (!entries.length) {
-    container.innerHTML = `<p class="empty-text">No segment data available yet.</p>`;
+    container.innerHTML = coverage && coverage.total
+      ? `<p class="empty-text">No values provided yet.</p>${coverageNote}`
+      : `<p class="empty-text">No segment data available yet.</p>`;
     return;
   }
 
-  container.innerHTML = entries
+  container.innerHTML = coverageNote + entries
     .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
     .map(
       ([label, count]) => `
@@ -105,14 +111,14 @@ function renderCustomerList(containerId, customers, emptyMessage, badgeLabel) {
     .map((customer) => {
       const name = escapeHtml(customer.name || "Unnamed Customer");
       const email = escapeHtml(customer.email || "No email available");
-      const skinType = escapeHtml(customer.skinType || "Unknown skin");
-      const concern = escapeHtml(customer.concern || "Unknown concern");
+      const skinType = escapeHtml(customer.skinType || "Skin type not provided");
+      const concern = escapeHtml(customer.concern || "Concern not provided");
       const lastActivity = formatUtcDate(customer.lastActivityAt);
       const metaParts = [
         `${skinType} · ${concern}`,
-        customer.viewCount > 0 ? `${formatCount(customer.viewCount)} views` : null,
+        customer.viewCount > 0 ? formatCountLabel(customer.viewCount, "view") : null,
         customer.purchaseCount > 0
-          ? `${formatCount(customer.purchaseCount)} purchase events`
+          ? formatCountLabel(customer.purchaseCount, "purchase event")
           : null,
         lastActivity ? `Last activity ${lastActivity}` : null,
       ].filter(Boolean);
@@ -133,16 +139,6 @@ function renderCustomerList(containerId, customers, emptyMessage, badgeLabel) {
       `;
     })
     .join("");
-}
-
-function getTopSegment(segments) {
-  const entries = Object.entries(segments || {});
-
-  if (!entries.length) {
-    return null;
-  }
-
-  return entries.sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))[0];
 }
 
 function getTopSegments(segments) {
@@ -168,8 +164,9 @@ function percentOf(part, whole) {
 
 function tallyBy(customers, field) {
   return (customers || []).reduce((accumulator, customer) => {
-    const key = customer[field] || "Unknown";
-    accumulator[key] = (accumulator[key] || 0) + 1;
+    // Missing values are "not provided": they never form a group or lead one.
+    const key = customer[field];
+    if (key) accumulator[key] = (accumulator[key] || 0) + 1;
     return accumulator;
   }, {});
 }
@@ -190,22 +187,47 @@ function renderSegmentInsight(data) {
   const highValueCustomers = Number(summary.highValueCustomers || 0);
   const repeatBuyers = Number(summary.repeatBuyers || 0);
   const topSkinTypes = getTopSegments(data.skinTypeSegments);
-  const topConcern = getTopSegment(data.concernSegments);
+  const topConcerns = getTopSegments(data.concernSegments);
 
-  if (!totalCustomers || !topSkinTypes.length || !topConcern) {
+  const coverage = data.profileCoverage || {};
+  const skinTypeKnown = Number(coverage.skinTypeKnown ?? totalCustomers);
+  const concernKnown = Number(coverage.concernKnown ?? totalCustomers);
+
+  if (!totalCustomers) {
     insightText.textContent =
       "There is not enough customer data yet to generate reliable segment insights.";
     return;
   }
 
-  const topSkinTypeLabel =
-    topSkinTypes.length === 1
-      ? `${capitalizeWords(topSkinTypes[0][0])} is your largest skin-type group`
-      : `${topSkinTypes.map((entry) => capitalizeWords(entry[0])).join(" and ")} are your joint largest skin-type groups`;
-  const topSkinTypeShare = percentOf(topSkinTypes[0][1], totalCustomers);
+  // Profile values are optional. Describe only supplied values, name ties as
+  // ties, and keep the activity insights below whether or not profiles exist.
+  const profileSentences = [];
+  if (topSkinTypes.length) {
+    const topSkinTypeLabel =
+      topSkinTypes.length === 1
+        ? `${capitalizeWords(topSkinTypes[0][0])} is your largest skin-type group`
+        : `${topSkinTypes.map((entry) => capitalizeWords(entry[0])).join(" and ")} are your joint largest skin-type groups`;
+    const topSkinTypeShare = percentOf(topSkinTypes[0][1], skinTypeKnown);
+    profileSentences.push(
+      `${topSkinTypeLabel} (${topSkinTypeShare}% of the ${formatCountLabel(skinTypeKnown, "customer")} with a skin type provided${topSkinTypes.length > 1 ? ", each" : ""}).`
+    );
+  } else {
+    profileSentences.push(`No skin types were provided for your ${formatCountLabel(totalCustomers, "customer")}, so there are no skin-type groups.`);
+  }
+  if (topConcerns.length === 1) {
+    profileSentences.push(
+      `${capitalizeWords(topConcerns[0][0])} is the most common recorded concern (${formatCount(concernKnown)} of ${formatCountLabel(totalCustomers, "customer")} provided one).`
+    );
+  } else if (topConcerns.length > 1) {
+    profileSentences.push(
+      `No single recorded concern is most common: ${topConcerns.map((entry) => entry[0]).join(", ")} are tied (${formatCount(concernKnown)} of ${formatCountLabel(totalCustomers, "customer")} provided one).`
+    );
+  } else {
+    profileSentences.push("No concerns were provided, so there are no concern groups.");
+  }
 
   const paragraphs = [
-    `${topSkinTypeLabel} (${topSkinTypeShare}% of ${formatCount(totalCustomers)} customers each), while ${topConcern[0]} is the most common recorded concern.`,
+    profileSentences.join(" "),
     `${formatCountLabel(activeCustomers, "customer")} ${activeCustomers === 1 ? "is" : "are"} active inside the selected window, ${formatCountLabel(inactiveCustomers, "customer")} ${inactiveCustomers === 1 ? "has" : "have"} historical activity outside it, and ${formatCountLabel(noActivityCustomers, "customer")} ${noActivityCustomers === 1 ? "has" : "have"} no recorded event history yet.`,
   ];
 
@@ -224,13 +246,14 @@ function renderSegmentInsight(data) {
   }
 
   if (highValueCustomers > 0) {
-    const highValueSkinType = getTopSegment(tallyBy(data.highValueCustomers, "skinType"));
+    const highValueSkinTypes = getTopSegments(tallyBy(data.highValueCustomers, "skinType"));
+    const threshold = `${formatCountLabel(highValueCustomers, "customer")} ${highValueCustomers === 1 ? "sits" : "sit"} above the selected high-value threshold`;
 
-    if (highValueSkinType) {
-      paragraphs.push(
-        `${formatCountLabel(highValueCustomers, "customer")} ${highValueCustomers === 1 ? "sits" : "sit"} above the selected high-value threshold, led by ${capitalizeWords(highValueSkinType[0])} skin types.`
-      );
-    }
+    paragraphs.push(
+      highValueSkinTypes.length === 1
+        ? `${threshold}, led by ${capitalizeWords(highValueSkinTypes[0][0])} skin types among those with a skin type provided.`
+        : `${threshold}.`
+    );
   }
 
   insightText.textContent = "";
@@ -276,8 +299,11 @@ async function loadSegments() {
         "Activity buckets are mutually exclusive. Viewed-no-purchase, repeat-buyer, and high-value lists can overlap with them."
     );
 
-    renderSegmentBreakdown("skinTypeSegmentsList", data.skinTypeSegments);
-    renderSegmentBreakdown("concernSegmentsList", data.concernSegments);
+    const profileCoverage = data.profileCoverage;
+    renderSegmentBreakdown("skinTypeSegmentsList", data.skinTypeSegments,
+      profileCoverage && { known: profileCoverage.skinTypeKnown, total: profileCoverage.total });
+    renderSegmentBreakdown("concernSegmentsList", data.concernSegments,
+      profileCoverage && { known: profileCoverage.concernKnown, total: profileCoverage.total });
 
     renderCustomerList(
       "activeCustomersList",
