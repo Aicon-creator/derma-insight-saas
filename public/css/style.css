@@ -2455,16 +2455,16 @@ body[data-di-active-nav] .chart-container canvas {
    No web fonts: system faces only, so no third-party requests and no IP leak.
    ========================================================================== */
 :root {
-  --bg: #f4f6f3;
-  --bg-elevated: #eef2ef;
+  --bg: #f6f3ee;
+  --bg-elevated: #efebe4;
   --surface: #ffffff;
-  --surface-alt: #f8faf8;
+  --surface-alt: #faf8f4;
   --surface-strong: #e3eeea;
   --text: #1e2a2f;
   --text-soft: #3e4d52;
   --muted: #5d6c70;
-  --border: #d9e0dc;
-  --border-strong: #c3cfc9;
+  --border: #e2ddd4;
+  --border-strong: #cbc4b7;
   --primary: #2f6b5f;
   --primary-strong: #234f46;
   --primary-soft: #e3eeea;
@@ -2687,3 +2687,14 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 /* Password recovery: the fieldset only exists to disable the form while it loads. */
 .recovery-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 16px; }
 .form-stack[hidden] { display: none; }
+
+/* Figures line up in columns and don't shift width as they change. */
+.stat-value, .activity-value, .insight-value, .coverage-value,
+.segment-metric-card h3, .segment-row, .chip, table td, table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cards on the warm background: drop the old cool-grey gradients. */
+.recommendation-item, .list-item, .product-table {
+  background: var(--surface);
+}
