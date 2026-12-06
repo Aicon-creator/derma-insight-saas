@@ -131,6 +131,8 @@ exports.getCustomerSegments = async (req, res) => {
       const customerData = {
         id: customer._id,
         name: `${customer.firstName || ""} ${customer.lastName || ""}`.trim(),
+        firstName: customer.firstName || "",
+        lastName: customer.lastName || "",
         email: customer.email,
         skinType,
         concern,

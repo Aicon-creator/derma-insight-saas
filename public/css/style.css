@@ -2687,3 +2687,42 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 /* Password recovery: the fieldset only exists to disable the form while it loads. */
 .recovery-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 16px; }
 .form-stack[hidden] { display: none; }
+
+/* Segment CSV export */
+.segment-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.segment-panel-head h2,
+.segment-panel .segment-panel-head h2 {
+  margin-bottom: 0;
+}
+
+.segment-export-btn {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  padding: 6px 12px;
+}
+
+.segment-export-note {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: #e2e8f0;
+}
+
+.segment-export-status {
+  margin: -8px 0 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.segment-export-status:empty {
+  display: none;
+}
