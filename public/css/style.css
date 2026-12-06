@@ -2687,3 +2687,28 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 /* Password recovery: the fieldset only exists to disable the form while it loads. */
 .recovery-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 16px; }
 .form-stack[hidden] { display: none; }
+
+/* Pricing page */
+.auth-card.pricing-card { width: min(100%, 760px); }
+.pricing-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 1.75rem 0;
+}
+.pricing-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+}
+.pricing-plan h2, .pricing-section h2 { font-size: 1.05rem; margin: 0; }
+.pricing-price { margin: 0; }
+.pricing-amount { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.pricing-period { color: var(--text-soft); font-weight: 600; }
+.pricing-plan-note { margin: 0 0 0.5rem; color: var(--text-soft); flex-grow: 1; }
+.pricing-section { margin-bottom: 1.5rem; }
+.pricing-list { margin: 0.6rem 0 0; padding-left: 1.2rem; color: var(--text-soft); display: grid; gap: 0.4rem; }
