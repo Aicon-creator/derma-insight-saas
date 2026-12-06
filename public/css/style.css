@@ -2686,3 +2686,4 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 
 /* Password recovery: the fieldset only exists to disable the form while it loads. */
 .recovery-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 16px; }
+.form-stack[hidden] { display: none; }

@@ -9,7 +9,7 @@ const token = "a".repeat(64);
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 function harness({ mode = "request", hash = `#id=${id}&token=${token}`, storageFailure = false } = {}) {
-  const nodes = Object.fromEntries(["recoveryForm", "recoveryFields", "recoverySubmit", "recoveryStatus", "email", "password", "confirmPassword"].map(key => [key, {
+  const nodes = Object.fromEntries(["recoveryForm", "recoveryFields", "recoverySubmit", "recoveryStatus", "recoveryIntro", "email", "password", "confirmPassword"].map(key => [key, {
     value: "", textContent: "", disabled: false, attributes: {}, handlers: {},
     addEventListener(type, callback) { this.handlers[type] = callback; },
     setAttribute(name, value) { this.attributes[name] = value; },
@@ -48,6 +48,26 @@ test("recovery starts locked, enables only after configured status, and never se
   assert.equal(h.requests[0].options.credentials, "omit"); assert.equal(h.requests[0].options.cache, "no-store");
   assert.equal(h.requests[0].options.headers, undefined);
   await h.ready(); assert.equal(h.nodes.recoveryFields.disabled, false); assert.equal(h.nodes.recoveryForm.attributes["aria-busy"], "false");
+  assert.equal(h.nodes.recoveryForm.hidden, false, "the form shows once recovery is available");
+  assert.equal(h.nodes.recoveryIntro.hidden, false);
+});
+
+test("the form is hidden, not just locked, when recovery cannot be used", async () => {
+  const checking = harness();
+  assert.equal(checking.nodes.recoveryForm.hidden, true, "hidden while availability is checked");
+  for (const failure of ["disabled", "network"]) {
+    const h = harness();
+    if (failure === "network") h.requests[0].reject(new Error("Network unavailable"));
+    else h.respond({ available: false });
+    await flush();
+    assert.equal(h.nodes.recoveryForm.hidden, true, failure);
+    assert.equal(h.nodes.recoveryIntro.hidden, true, "the instructions to enter an email are hidden too");
+    assert.ok(h.nodes.recoveryStatus.textContent.length > 0, "a message explains why");
+  }
+  const badLink = harness({ mode: "reset", hash: "#id=bad" });
+  await flush();
+  assert.equal(badLink.nodes.recoveryForm.hidden, true);
+  assert.match(badLink.nodes.recoveryStatus.textContent, /invalid or expired/);
 });
 
 test("disabled or failed configuration checks leave recovery unavailable rather than claiming email support", async () => {
