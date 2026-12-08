@@ -129,6 +129,7 @@ const segmentRoutes = require("./routes/segmentRoutes");
 const shopifyRoutes = require("./routes/shopifyRoutes");
 const importsRoutes = require("./routes/importsRoutes");
 const newsRoutes = require("./routes/newsRoutes");
+const checkInRoutes = require("./routes/checkInRoutes");
 
 app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/merchants/auth", merchantAuthRoutes);
@@ -142,6 +143,7 @@ app.use("/api/segments", segmentRoutes);
 app.use("/api/shopify", shopifyRoutes);
 app.use("/api/imports", importsRoutes);
 app.use("/api/news", newsRoutes);
+app.use("/api/checkins", checkInRoutes);
 
 /*
  * API information endpoint.

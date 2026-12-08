@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Derma Insight Verified buyer check-ins</title>
+  <meta name="description" content="Buyer check-in scores from people with a recorded purchase of the product." />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="auth-shell">
+  <main class="auth-card verified-card" aria-labelledby="verifiedTitle">
+    <div class="branding">
+      <div class="brand-mark" aria-hidden="true">DI</div>
+      <span class="brand-name">Derma Insight</span>
+    </div>
+    <p class="verified-seal">Derma Insight Verified</p>
+    <h1 id="verifiedTitle">Buyer check-ins</h1>
+    <p id="verifiedStatus" class="auth-subtitle" role="status" aria-live="polite">Loading…</p>
+
+    <section id="verifiedScore" class="verified-score" hidden aria-label="Check-in score">
+      <div class="verified-figure"><span id="verifiedSatisfaction" class="verified-number"></span><span class="verified-unit">out of 5</span><span class="verified-label">Overall satisfaction</span></div>
+      <div class="verified-figure"><span id="verifiedFeel" class="verified-number"></span><span class="verified-unit">out of 5</span><span class="verified-label">How it feels to use</span></div>
+      <div class="verified-figure"><span id="verifiedRebuy" class="verified-number"></span><span class="verified-unit">of buyers</span><span class="verified-label">Would buy it again</span></div>
+    </section>
+
+    <section class="pricing-section" aria-labelledby="verifiedMethod">
+      <h2 id="verifiedMethod">How this score works</h2>
+      <ul class="pricing-list">
+        <li><strong>Verified buyers only.</strong> Each check-in comes from a personal link that is issued only to a customer with a recorded purchase of this product in the shop's sales data.</li>
+        <li><strong>Their own words, at 2, 4 and 8 weeks.</strong> Buyers rate how happy they are, how the product feels to use, and whether they'd buy it again.</li>
+        <li><strong>One voice per buyer.</strong> The score uses each buyer's most recent check-in, so nobody counts twice.</li>
+        <li><strong>Shown from 10 buyers.</strong> A product needs check-ins from at least 10 different buyers before its score is published.</li>
+        <li><strong>Nothing is removed or paid for.</strong> Every check-in counts and shops can't edit, hide or pay to change their score. The shop chooses which buyers to send links to.</li>
+        <li><strong>What it isn't.</strong> This is shoppers' own opinion of a cosmetic product. It isn't a test of what the product does.</li>
+      </ul>
+    </section>
+  </main>
+  <script src="./js/verified.js"></script>
+</body>
+</html>

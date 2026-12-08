@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Product check-in | Derma Insight</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="auth-shell">
+  <main class="auth-card checkin-card" aria-labelledby="checkinTitle">
+    <div class="branding">
+      <div class="brand-mark" aria-hidden="true">DI</div>
+      <span class="brand-name">Derma Insight</span>
+    </div>
+    <h1 id="checkinTitle">How is it going?</h1>
+    <p id="checkinIntro" class="auth-subtitle" role="status" aria-live="polite">Loading your check-in…</p>
+
+    <form id="checkinForm" class="form-stack checkin-form" hidden novalidate>
+      <fieldset class="checkin-question">
+        <legend>Overall, how happy are you with <span data-product></span>?</legend>
+        <div class="checkin-scale" data-scale="satisfaction"></div>
+        <p class="checkin-scale-ends" aria-hidden="true"><span>Not happy</span><span>Very happy</span></p>
+      </fieldset>
+
+      <fieldset class="checkin-question">
+        <legend>How do you like how it feels to use: texture, scent and finish?</legend>
+        <div class="checkin-scale" data-scale="feel"></div>
+        <p class="checkin-scale-ends" aria-hidden="true"><span>Don't like it</span><span>Love it</span></p>
+      </fieldset>
+
+      <fieldset class="checkin-question">
+        <legend>Would you buy it again?</legend>
+        <div class="checkin-choices">
+          <label><input type="radio" name="wouldBuyAgain" value="yes" required /> Yes</label>
+          <label><input type="radio" name="wouldBuyAgain" value="no" /> No</label>
+          <label><input type="radio" name="wouldBuyAgain" value="unsure" /> Not sure</label>
+        </div>
+      </fieldset>
+
+      <p class="checkin-privacy">Your answers go to <span data-shop></span> and count towards this product's buyer check-in score, which never shows your name or email. If the product has given you a reaction, stop using it and contact <span data-shop></span>.</p>
+
+      <button type="submit" id="checkinSubmit" class="btn btn-primary">Send my check-in</button>
+      <p id="checkinError" class="checkin-error" role="alert"></p>
+    </form>
+  </main>
+  <script src="./js/checkin.js"></script>
+</body>
+</html>

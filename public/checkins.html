@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verified check-ins | Derma Insight</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body data-di-active-nav="checkins">
+    <div class="dashboard-layout">
+      <aside class="sidebar" data-di-sidebar></aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar">
+              <span class="bar"></span>
+              <span class="bar"></span>
+              <span class="bar"></span>
+            </button>
+
+            <div class="breadcrumbs">
+              <span class="eyebrow">Buyer check-ins</span>
+              <h1>Verified check-ins</h1>
+            </div>
+            <p class="topbar-sub">Ask real buyers how each product is going at 2, 4 and 8 weeks, and earn the Derma Insight Verified badge.</p>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="merchant-profile" id="merchantProfile" aria-haspopup="true">
+              <button id="merchantBtn" class="merchant-btn" aria-expanded="false">
+                <span class="avatar" id="merchantAvatar">DI</span>
+                <span class="merchant-name" id="merchantName">Merchant</span>
+                <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="merchant-menu hidden" id="merchantMenu" role="menu">
+                <a href="./settings.html" class="menu-item" role="menuitem">Settings</a>
+                <button class="menu-item" id="logoutBtnSmall" role="menuitem">Logout</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="checkins-how" aria-labelledby="checkinsHowTitle">
+          <h2 id="checkinsHowTitle">How it works</h2>
+          <ol class="checkins-steps">
+            <li><strong>Download check-in links</strong> for a product. Every buyer with an email address gets a personal link, and only buyers with a recorded purchase get one.</li>
+            <li><strong>Send them from your email tool</strong>, for example 2, 4 and 8 weeks after purchase. The same link opens the right check-in each time.</li>
+            <li><strong>Earn the badge.</strong> Once 10 different buyers have checked in, the product gets a public Derma Insight Verified page you can link to from your product page.</li>
+          </ol>
+          <p class="checkins-note">Check-ins ask buyers how happy they are, how the product feels to use, and whether they'd buy it again. Only send emails your customers have agreed to receive, and keep links private: each one is tied to one buyer.</p>
+        </section>
+
+        <section class="news-panel checkins-panel" aria-labelledby="checkinsTableTitle">
+          <h2 id="checkinsTableTitle" class="checkins-table-title">Products with recorded buyers</h2>
+          <p id="checkinsStatus" class="checkins-status" role="status" aria-live="polite">Loading products…</p>
+          <div class="checkins-table-wrap">
+            <table class="checkins-table" hidden>
+              <thead>
+                <tr>
+                  <th scope="col">Product</th>
+                  <th scope="col">Buyers</th>
+                  <th scope="col">Checked in</th>
+                  <th scope="col">Satisfaction</th>
+                  <th scope="col">Would buy again</th>
+                  <th scope="col">Badge</th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="checkinsRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/layout.js"></script>
+    <script src="./js/checkins.js"></script>
+  </body>
+</html>
