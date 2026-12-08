@@ -11,7 +11,8 @@
     recommendations: '<path d="M4 6h10M4 12h10M4 18h7"/><path d="M16 15l2 2 4-4"/>',
     customers: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.7c1.6.6 2.6 2 3 4.3"/>',
     segments: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
-    imports: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>'
+    imports: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+    news: '<path d="M5 5h11v14H6a1 1 0 0 1-1-1z"/><path d="M16 9h3v9a1 1 0 0 1-1 1h-2"/><path d="M8 9h5M8 12h5M8 15h3"/>'
   };
   const navIcon = (key) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[key] || ''}</svg>`;
   const SIDEBAR_ITEMS = [
@@ -20,7 +21,8 @@
     { key: "recommendations", href: "./dashboard.html#recommendations", icon: navIcon("recommendations"), label: "Recommendations" },
     { key: "customers", href: "./dashboard.html#customers", icon: navIcon("customers"), label: "Customers" },
     { key: "segments", href: "./segment.html", icon: navIcon("segments"), label: "Segments" },
-    { key: "imports", href: "./imports.html", icon: navIcon("imports"), label: "CSV imports" }
+    { key: "imports", href: "./imports.html", icon: navIcon("imports"), label: "CSV imports" },
+    { key: "news", href: "./news.html", icon: navIcon("news"), label: "Industry news" }
   ];
 
   function bindMobileSidebarLinks(){

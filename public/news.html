@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Industry news | Derma Insight</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body data-di-active-nav="news">
+    <div class="dashboard-layout">
+      <aside class="sidebar" data-di-sidebar></aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar">
+              <span class="bar"></span>
+              <span class="bar"></span>
+              <span class="bar"></span>
+            </button>
+
+            <div class="breadcrumbs">
+              <span class="eyebrow">Skincare industry</span>
+              <h1>Industry news</h1>
+            </div>
+            <p class="topbar-sub">Daily headlines on skincare brands, retail, UK regulation and product safety recalls, from named publishers.</p>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="merchant-profile" id="merchantProfile" aria-haspopup="true">
+              <button id="merchantBtn" class="merchant-btn" aria-expanded="false">
+                <span class="avatar" id="merchantAvatar">DI</span>
+                <span class="merchant-name" id="merchantName">Merchant</span>
+                <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="merchant-menu hidden" id="merchantMenu" role="menu">
+                <a href="./settings.html" class="menu-item" role="menuitem">Settings</a>
+                <button class="menu-item" id="logoutBtnSmall" role="menuitem">Logout</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="news-intro" aria-labelledby="newsUpdatedHeading">
+          <h2 id="newsUpdatedHeading" class="visually-hidden">About these stories</h2>
+          <p id="newsUpdated" class="news-updated" role="status" aria-live="polite">Loading today's stories…</p>
+          <p class="news-disclaimer">Each story links to the publisher's own page. Derma Insight collects the headlines but doesn't write, edit or check them, so read the full article before acting on it.</p>
+        </section>
+
+        <div class="news-filters" role="group" aria-label="Show stories">
+          <button type="button" class="news-filter" data-news-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="news-filter" data-news-filter="industry" aria-pressed="false">Industry</button>
+          <button type="button" class="news-filter" data-news-filter="regulation" aria-pressed="false">Regulation</button>
+          <button type="button" class="news-filter" data-news-filter="safety" aria-pressed="false">Safety recalls</button>
+        </div>
+
+        <section class="news-panel" aria-labelledby="newsListHeading">
+          <h2 id="newsListHeading" class="visually-hidden">Stories</h2>
+          <ol id="newsList" class="news-list" aria-busy="true"></ol>
+          <p id="newsEmpty" class="news-empty" hidden></p>
+        </section>
+
+        <section class="news-panel news-sources" aria-labelledby="newsSourcesHeading">
+          <h2 id="newsSourcesHeading">Sources</h2>
+          <ul id="newsSources" class="news-source-list"></ul>
+        </section>
+      </main>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/layout.js"></script>
+    <script src="./js/news.js"></script>
+  </body>
+</html>
