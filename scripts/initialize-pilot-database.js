@@ -32,7 +32,7 @@ async function main() {
     const settings = connectionSettings(values);
     client = new mongoose.mongo.MongoClient(settings.uri, { serverSelectionTimeoutMS: 10000, connectTimeoutMS: 10000, socketTimeoutMS: 20000 });
     await client.connect();
-    const models = ["Merchant", "Customer", "Product", "Event", "ShopifyOrder"].map(name => require(`../models/${name}`));
+    const models = ["Merchant", "Customer", "Product", "Event", "ShopifyOrder", "ProductCheckIn"].map(name => require(`../models/${name}`));
     console.log(JSON.stringify(await initializePilotDatabase(client.db(settings.database), models, true), null, 2));
   } catch (error) {
     const known = ["NEW_EMPTY_TARGET_REQUIRED", "TRANSACTION_TARGET_REQUIRED", "TARGET_NOT_EMPTY"];
