@@ -265,7 +265,47 @@ function renderSegmentInsight(data) {
   });
 }
 
+let loadedSegments = null;
+
+function setExportButtonsEnabled(enabled) {
+  document.querySelectorAll?.("[data-export]").forEach((button) => {
+    button.disabled = !enabled;
+  });
+}
+
+function downloadSegment(segmentKey) {
+  const exporter = window.SegmentExport;
+  if (!loadedSegments || !exporter) return;
+  const { csv, exported, skipped } = exporter.segmentCsv(loadedSegments[segmentKey]);
+  const status = document.querySelector(`[data-export-status="${segmentKey}"]`);
+  document.querySelectorAll("[data-export-status]").forEach((node) => { node.textContent = ""; });
+  if (!exported) {
+    if (status) status.textContent = "No customers in this list have an email address, so there is nothing to export.";
+    return;
+  }
+  // The byte-order mark makes Excel read the file as UTF-8.
+  const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = exporter.segmentFileName(segmentKey);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  if (status) {
+    status.textContent = `Exported ${formatCountLabel(exported, "customer")}` +
+      (skipped ? `. ${formatCountLabel(skipped, "customer")} without an email address left out.` : ".");
+  }
+}
+
+document.querySelectorAll?.("[data-export]").forEach((button) => {
+  button.addEventListener("click", () => downloadSegment(button.dataset.export));
+});
+
 async function loadSegments() {
+  loadedSegments = null;
+  setExportButtonsEnabled(false);
   try {
     const inactiveDays = document.getElementById("inactiveDaysFilter")?.value || 30;
     const highValue = document.getElementById("highValueFilter")?.value || 100;
@@ -343,6 +383,8 @@ async function loadSegments() {
     );
 
     renderSegmentInsight(data);
+    loadedSegments = data;
+    setExportButtonsEnabled(true);
   } catch (error) {
     console.error("SEGMENTS PAGE ERROR:", error);
     alert(error.message || "Failed to load customer segments.");

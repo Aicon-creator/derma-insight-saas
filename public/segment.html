@@ -110,6 +110,9 @@
           <p id="segmentDefinitionText" class="segment-definition-text">
             Activity buckets are mutually exclusive. Viewed-no-purchase, repeat-buyer, and high-value lists can overlap with them.
           </p>
+          <p class="segment-export-note">
+            Export CSV downloads a list with columns Klaviyo and Mailchimp recognise. Only send marketing emails to customers who have agreed to receive them. Derma Insight doesn't record that consent, so check it in Shopify or your email tool.
+          </p>
         </section>
 
         <section class="segments-grid">
@@ -126,35 +129,35 @@
 
         <section class="segments-grid">
           <div class="segment-panel">
-            <h2>Active customers</h2>
+            <div class="segment-panel-head"><h2>Active customers</h2><button class="btn btn-secondary segment-export-btn" type="button" data-export="activeCustomers" disabled>Export CSV</button></div><p class="segment-export-status" data-export-status="activeCustomers" role="status" aria-live="polite"></p>
             <div id="activeCustomersList"></div>
           </div>
 
           <div class="segment-panel">
-            <h2>Repeat buyers</h2>
+            <div class="segment-panel-head"><h2>Repeat buyers</h2><button class="btn btn-secondary segment-export-btn" type="button" data-export="repeatBuyers" disabled>Export CSV</button></div><p class="segment-export-status" data-export-status="repeatBuyers" role="status" aria-live="polite"></p>
             <div id="repeatBuyersList"></div>
           </div>
         </section>
 
         <section class="segments-grid">
           <div class="segment-panel">
-            <h2>Viewed, no purchase</h2>
+            <div class="segment-panel-head"><h2>Viewed, no purchase</h2><button class="btn btn-secondary segment-export-btn" type="button" data-export="viewedNoPurchaseCustomers" disabled>Export CSV</button></div><p class="segment-export-status" data-export-status="viewedNoPurchaseCustomers" role="status" aria-live="polite"></p>
             <div id="viewedNoPurchaseCustomersList"></div>
           </div>
 
           <div class="segment-panel">
-            <h2>High-value customers</h2>
+            <div class="segment-panel-head"><h2>High-value customers</h2><button class="btn btn-secondary segment-export-btn" type="button" data-export="highValueCustomers" disabled>Export CSV</button></div><p class="segment-export-status" data-export-status="highValueCustomers" role="status" aria-live="polite"></p>
             <div id="highValueCustomersList"></div>
           </div>
         </section>
 
         <section class="segment-panel full-width">
-          <h2>Inactive customers</h2>
+          <div class="segment-panel-head"><h2>Inactive customers</h2><button class="btn btn-secondary segment-export-btn" type="button" data-export="inactiveCustomers" disabled>Export CSV</button></div><p class="segment-export-status" data-export-status="inactiveCustomers" role="status" aria-live="polite"></p>
           <div id="inactiveCustomersList"></div>
         </section>
 
         <section class="segment-panel full-width">
-          <h2>No activity yet</h2>
+          <div class="segment-panel-head"><h2>No activity yet</h2><button class="btn btn-secondary segment-export-btn" type="button" data-export="noActivityCustomers" disabled>Export CSV</button></div><p class="segment-export-status" data-export-status="noActivityCustomers" role="status" aria-live="polite"></p>
           <div id="noActivityCustomersList"></div>
         </section>
       </main>
@@ -163,6 +166,7 @@
     <script src="./js/api.js"></script>
     <script src="./js/auth.js"></script>
     <script src="./js/layout.js"></script>
+    <script src="./js/segment-export.js"></script>
     <script src="./js/segments.js"></script>
   </body>
 </html>
