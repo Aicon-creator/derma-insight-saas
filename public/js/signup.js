@@ -60,9 +60,16 @@ signupForm.addEventListener("submit", async function (event) {
     return;
   }
 
+  const acceptTerms = document.getElementById("acceptTerms").checked;
+  if (!acceptTerms) {
+    showMessage("Please agree to the terms to create an account.", "error");
+    document.getElementById("acceptTerms").focus();
+    return;
+  }
+
   try {
     signupBtn.disabled = true;
-    signupBtn.textContent = "Creating account...";
+    signupBtn.textContent = "Creating account…";
     showMessage("", "");
 
     const data = await apiRequest(
@@ -74,7 +81,8 @@ signupForm.addEventListener("submit", async function (event) {
           ownerName,
           email,
           password,
-          platformType
+          platformType,
+          acceptTerms
         })
       }
     );
@@ -97,7 +105,7 @@ signupForm.addEventListener("submit", async function (event) {
       );
 
       setTimeout(() => {
-        window.location.href = "./dashboard.html";
+        window.location.href = "./onboarding.html";
       }, 1000);
     } else {
       showMessage(
@@ -120,6 +128,6 @@ signupForm.addEventListener("submit", async function (event) {
     );
   } finally {
     signupBtn.disabled = false;
-    signupBtn.textContent = "Create Account";
+    signupBtn.textContent = "Create account";
   }
 });
