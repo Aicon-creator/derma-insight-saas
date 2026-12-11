@@ -133,3 +133,23 @@ test("onboarding progress counts the merchant's own data, and deleting an accoun
     if (previousSecret === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = previousSecret;
   }
 });
+
+test("browsers get a readable 404 page, API clients get JSON, and the old user sign-up is gone", async () => {
+  const app = require("../server");
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const page = await fetch(`${base}/no-such-page`, { headers: { Accept: "text/html" } });
+    assert.equal(page.status, 404);
+    assert.match(await page.text(), /Page not found/);
+    const api = await fetch(`${base}/api/no-such-route`, { headers: { Accept: "text/html" } });
+    assert.equal(api.status, 404);
+    assert.match(api.headers.get("content-type"), /json/);
+    const legacy = await fetch(`${base}/api/auth/register`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "x", email: "x@example.com", password: "password123" }) });
+    assert.equal(legacy.status, 404);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

@@ -100,7 +100,7 @@ signupForm.addEventListener("submit", async function (event) {
       );
 
       showMessage(
-        "Account created successfully. Redirecting...",
+        "Account created successfully. Redirecting…",
         "success"
       );
 

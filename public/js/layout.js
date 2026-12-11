@@ -69,7 +69,7 @@
       <nav class="sidebar-nav" aria-label="Dashboard navigation">
         ${navHtml}
       </nav>
-      <button class="btn btn-logout" id="logoutBtn" type="button">Logout</button>
+      <button class="btn btn-logout" id="logoutBtn" type="button">Log out</button>
     `;
 
     sidebar.dataset.diSidebarRendered = "1";

@@ -259,10 +259,10 @@ csvPreviewForm.addEventListener("submit", async (event) => {
   formData.append("file", file);
 
   previewBtn.disabled = true;
-  previewBtn.textContent = "Previewing...";
+  previewBtn.textContent = "Previewing…";
   previewRows.innerHTML = "";
   previewErrors.innerHTML = "";
-  setMeta("Uploading and validating CSV...", "neutral");
+  setMeta("Uploading and validating CSV…", "neutral");
 
   try {
     const response = await apiRequest("/api/imports/csv/preview", {
@@ -323,7 +323,7 @@ confirmImportBtn.addEventListener("click", async () => {
   importInFlight = true;
   const importing = previewState;
   confirmImportBtn.disabled = true;
-  confirmImportBtn.textContent = "Importing...";
+  confirmImportBtn.textContent = "Importing…";
   const labels = getDataTypeLabels(importing.dataType);
   setImportMeta(`Importing ${labels.plural}...`, "neutral");
   updateConfirmImportState();
