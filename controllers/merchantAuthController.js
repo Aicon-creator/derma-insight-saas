@@ -6,6 +6,9 @@ const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 const { isAcceptablePassword, PASSWORD_RULE_MESSAGE } = require("../utils/passwordPolicy");
 
+// Bump when the terms, privacy notice or data processing terms change materially.
+const TERMS_VERSION = "2026-12-10";
+
 const generateToken = (id, sessionVersion = 0) =>
   jwt.sign({ id, sv: sessionVersion }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
@@ -25,7 +28,7 @@ async function cancelPendingPasswordReset(merchantId) {
 }
 
 const registerMerchant = asyncHandler(async (req, res) => {
-  const { businessName, ownerName, email, password } = req.body;
+  const { businessName, ownerName, email, password, platformType, acceptTerms } = req.body;
 
   if (!businessName || !ownerName || !email || !password) {
     throw new AppError("All fields are required", 400);
@@ -33,6 +36,10 @@ const registerMerchant = asyncHandler(async (req, res) => {
 
   if (!isAcceptablePassword(password)) {
     throw new AppError(PASSWORD_RULE_MESSAGE, 400);
+  }
+
+  if (acceptTerms !== true) {
+    throw new AppError("Please agree to the terms to create an account.", 400);
   }
 
   const exists = await Merchant.findOne({ email });
@@ -45,6 +52,9 @@ const registerMerchant = asyncHandler(async (req, res) => {
     ownerName,
     email,
     password,
+    platformType: platformType === "shopify" ? "shopify" : "custom",
+    termsVersion: TERMS_VERSION,
+    termsAcceptedAt: new Date(),
   });
 
   res.status(201).json({

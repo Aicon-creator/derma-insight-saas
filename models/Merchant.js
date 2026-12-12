@@ -22,6 +22,8 @@ const merchantSchema = new mongoose.Schema(
     passwordResetRequestedAt: { type: Date, select: false },
 
     platformType: { type: String, enum: ["custom", "shopify"], default: "custom" },
+    termsVersion: { type: String, default: null },
+    termsAcceptedAt: { type: Date, default: null },
     shopifyStoreDomain: { type: String, default: null },
     // Legacy plaintext values are never read by the connection workflow.
     shopifyAccessToken: { type: String, default: null, select: false },

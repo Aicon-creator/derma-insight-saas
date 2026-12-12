@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Create Account | Derma Insight</title>
+    <title>Create account | Derma Insight</title>
     <link rel="stylesheet" href="./css/style.css" />
   </head>
 
@@ -23,12 +23,12 @@
       <form id="signupForm" class="form-stack" novalidate>
         <div class="form-field">
           <label for="businessName">Business name</label>
-          <input type="text" id="businessName" name="businessName" placeholder="Glow Beauty Studio" required />
+          <input type="text" id="businessName" name="businessName" placeholder="Glow Beauty Studio" autocomplete="organization" required />
         </div>
 
         <div class="form-field">
           <label for="ownerName">Owner name</label>
-          <input type="text" id="ownerName" name="ownerName" placeholder="Tosin Mautin" required />
+          <input type="text" id="ownerName" name="ownerName" placeholder="Alex Morgan" autocomplete="name" required />
         </div>
 
         <div class="form-field">
@@ -37,10 +37,10 @@
         </div>
 
         <div class="form-field">
-          <label for="platformType">Platform type</label>
+          <label for="platformType">Where do you sell?</label>
           <select id="platformType" name="platformType" required>
-            <option value="custom">Custom store</option>
-            <option value="shopify">Shopify store</option>
+            <option value="custom">Another platform or my own site</option>
+            <option value="shopify">Shopify</option>
           </select>
         </div>
 
@@ -54,6 +54,11 @@
           <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Repeat password" autocomplete="new-password" required />
         </div>
 
+        <div class="form-check">
+          <input type="checkbox" id="acceptTerms" name="acceptTerms" required />
+          <label for="acceptTerms">I agree to the <a href="./terms.html" target="_blank" rel="noopener">terms of service</a> and <a href="./data-processing.html" target="_blank" rel="noopener">data processing terms</a> for my business, and I've read the <a href="./privacy.html" target="_blank" rel="noopener">privacy notice</a>.</label>
+        </div>
+
         <button type="submit" id="signupBtn" class="btn btn-primary">Create account</button>
         <div id="signupMessage" class="message" aria-live="polite"></div>
       </form>
@@ -65,6 +70,13 @@
 
       <p class="auth-meta"><a href="./pricing.html" class="auth-link">See pricing</a></p>
     </main>
+    <footer class="site-footer" aria-label="Site links">
+      <a href="./pricing.html">Pricing</a>
+      <a href="./contact.html">Contact</a>
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+      <a href="./data-processing.html">Data processing</a>
+    </footer>
 
     <script src="./js/api.js"></script>
     <script src="./js/layout.js"></script>

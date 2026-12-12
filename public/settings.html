@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Settings - Derma Insight</title>
+    <title>Settings | Derma Insight</title>
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body data-di-active-nav="settings">
@@ -35,7 +35,7 @@
 
               <div class="merchant-menu hidden" id="merchantMenu" role="menu">
                 <a href="./settings.html" class="menu-item" role="menuitem">Settings</a>
-                <button class="menu-item" id="logoutBtnSmall" role="menuitem">Logout</button>
+                <button class="menu-item" id="logoutBtnSmall" role="menuitem">Log out</button>
               </div>
             </div>
           </div>
@@ -91,6 +91,23 @@
           <p id="settingsStatus" role="status" aria-live="polite">Loading your business profile…</p>
           <button class="btn btn-secondary hidden" id="reloadSettings" type="button">Reload profile</button>
         </section>
+
+        <section class="card danger-card" aria-labelledby="deleteAccountHeading">
+          <h2 id="deleteAccountHeading">Delete account</h2>
+          <p class="muted">This permanently deletes your account and everything in it: customers, products, orders, imports, check-in answers and Verified pages. It can't be undone. Export any customer groups you want to keep from <a href="./segment.html">Segments</a> first.</p>
+          <form id="deleteAccountForm" class="form-stack" novalidate>
+            <div class="form-field">
+              <label for="deletePassword">Your password</label>
+              <input id="deletePassword" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="form-field">
+              <label for="deleteConfirm">Type DELETE to confirm</label>
+              <input id="deleteConfirm" type="text" autocomplete="off" spellcheck="false" required />
+            </div>
+            <div><button class="btn btn-danger" id="deleteAccountBtn" type="submit">Delete my account</button></div>
+          </form>
+          <p id="deleteAccountStatus" role="status" aria-live="polite"></p>
+        </section>
       </main>
     </div>
 
@@ -99,5 +116,6 @@
     <script src="./js/layout.js"></script>
     <script src="./js/settings.js"></script>
     <script src="./js/shopify.js"></script>
+    <script src="./js/account-delete.js"></script>
   </body>
 </html>

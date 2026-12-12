@@ -105,7 +105,7 @@ test("buyers check in through signed links and products earn the badge at 10 buy
       return { status: response.status, body, headers: response.headers };
     };
     const signup = async (email) => (await request("/api/merchants/auth/register", { method: "POST", json: {
-      businessName: `Shop ${email}`, ownerName: "Owner", email, password: "isolated-check-in-password" } })).body.token;
+      businessName: `Shop ${email}`, ownerName: "Owner", email, password: "isolated-check-in-password", acceptTerms: true } })).body.token;
     const token = await signup("checkins@example.com");
     const otherToken = await signup("other-checkins@example.com");
     const merchantId = (await request("/api/merchants/profile", { token })).body.merchant._id;

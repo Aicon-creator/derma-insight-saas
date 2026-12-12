@@ -35,11 +35,19 @@ test("first merchant: registration, persistent profile, CSV imports, date filter
       return { status: response.status, body: await response.json() };
     }
     async function account(email) {
-      const signup = await request("/api/merchants/auth/register", { method: "POST", json: {
+      const noTerms = await request("/api/merchants/auth/register", { method: "POST", json: {
         businessName: "Pilot Test", ownerName: "Test Owner", email, password: "isolated-pilot-password"
+      } });
+      assert.equal(noTerms.status, 400, "signing up requires agreeing to the terms");
+      assert.match(noTerms.body.message, /agree to the terms/);
+      const signup = await request("/api/merchants/auth/register", { method: "POST", json: {
+        businessName: "Pilot Test", ownerName: "Test Owner", email, password: "isolated-pilot-password", acceptTerms: true, platformType: "shopify"
       } });
       assert.equal(signup.status, 201, JSON.stringify(signup.body));
       assert.ok(signup.body.token); assert.equal(signup.body.password, undefined);
+      const stored = await Merchant.findOne({ email }).select("termsVersion termsAcceptedAt platformType").lean();
+      assert.ok(stored.termsVersion && stored.termsAcceptedAt, "terms acceptance is recorded");
+      assert.equal(stored.platformType, "shopify");
       const login = await request("/api/merchants/auth/login", { method: "POST", json: { email, password: "isolated-pilot-password" } });
       assert.equal(login.status, 200, JSON.stringify(login.body)); assert.ok(login.body.token);
       return login.body.token;
