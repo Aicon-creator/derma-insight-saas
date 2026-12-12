@@ -29,12 +29,13 @@ test("legal pages load the shared business details and have no live placeholders
   assert.match(script, /noopener noreferrer/);
 });
 
-test("pricing is £15 a month including VAT, and the terms agree", () => {
+test("pricing is £15 a month with no VAT added, and the terms agree", () => {
   const pricing = read("public/pricing.html");
   assert.match(pricing, /£15<\/span> <span class="pricing-period">a month/);
-  assert.match(pricing, /Including VAT/);
+  assert.doesNotMatch(pricing, /VAT/, "not VAT-registered, so no VAT wording");
   assert.doesNotMatch(pricing, /£29/);
-  assert.match(read("public/terms.html"), /£15 a month, including VAT/);
+  assert.match(read("public/terms.html"), /£15 a month, billed monthly/);
+  assert.match(read("public/terms.html"), /not registered for VAT/);
 });
 
 test("sign-up asks for agreement to the terms and sends it to the server", () => {

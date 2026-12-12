@@ -2936,7 +2936,6 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 .contact-option p { margin: 0 0 0.6rem; color: var(--text-soft); }
 .contact-value { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
 .site-info-missing { color: var(--text-soft) !important; font-weight: 600; }
-.pricing-vat { margin: -0.15rem 0 0.25rem; font-size: 0.9rem; font-weight: 600; color: var(--text-soft); }
 .form-check { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; align-items: start; font-size: 0.92rem; color: var(--text-soft); line-height: 1.5; }
 .form-check input { width: 18px; height: 18px; margin: 0.15rem 0 0; accent-color: var(--primary); }
 .form-check a { color: var(--primary); font-weight: 600; }

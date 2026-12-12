@@ -3,9 +3,9 @@
 // A blank value shows the element's data-fallback text instead.
 (function () {
   const SITE_INFO = {
-    legalName: "",          // e.g. "Derma Insight Ltd"
+    legalName: "Derma Insight",
     companyNumber: "",      // Companies House number, if incorporated
-    registeredAddress: "",  // registered office or trading address
+    registeredAddress: "29 Llantwit Rd, Treforest, Pontypridd CF37 1TY",
     icoNumber: "",          // ICO data protection fee registration number
     supportEmail: "",       // e.g. "support@dermainsight.co.uk"
     bookingUrl: ""          // e.g. a Calendly or Cal.com link for a setup call
