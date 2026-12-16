@@ -5,14 +5,14 @@ const path = require("node:path");
 const mongoose = require("mongoose");
 
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-const LEGAL = ["privacy.html", "terms.html", "data-processing.html", "contact.html"];
+const LEGAL = ["privacy.html", "terms.html", "data-processing.html", "security.html", "contact.html"];
 const PUBLIC = ["index.html", "signup.html", "pricing.html", "forgot-password.html", "reset-password.html", ...LEGAL];
 
 test("every public page links to the privacy notice and contact page", () => {
   for (const page of PUBLIC) {
     const html = read(`public/${page}`);
     assert.match(html, /<footer class="site-footer"/, page);
-    for (const link of ["privacy.html", "terms.html", "contact.html", "data-processing.html"]) assert.match(html, new RegExp(`href="\\./${link}`), `${page} → ${link}`);
+    for (const link of ["privacy.html", "terms.html", "contact.html", "data-processing.html", "security.html"]) assert.match(html, new RegExp(`href="\\./${link}`), `${page} → ${link}`);
   }
   for (const page of ["checkin.html", "verified.html"]) assert.match(read(`public/${page}`), /href="\.\/privacy\.html#checkins"/, page);
 });
