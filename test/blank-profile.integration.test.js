@@ -30,7 +30,7 @@ test("blank skin profiles import as not provided and stay out of skin-type group
       return { status: response.status, body: await response.json() };
     }
     const signup = await request("/api/merchants/auth/register", { method: "POST", json: {
-      businessName: "Blank Profile Test", ownerName: "Test Owner", email: "blank-profile@example.com", password: "isolated-pilot-password"
+      businessName: "Blank Profile Test", ownerName: "Test Owner", email: "blank-profile@example.com", password: "isolated-pilot-password", acceptTerms: true
     } });
     assert.equal(signup.status, 201, JSON.stringify(signup.body));
     const token = signup.body.token;

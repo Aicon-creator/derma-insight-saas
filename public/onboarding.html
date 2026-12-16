@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Getting started | Derma Insight</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+
+  <body data-di-active-nav="start">
+    <div class="dashboard-layout">
+      <aside class="sidebar" data-di-sidebar></aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar" title="Toggle sidebar">
+              <span class="bar"></span>
+              <span class="bar"></span>
+              <span class="bar"></span>
+            </button>
+
+            <div class="breadcrumbs">
+              <span class="eyebrow">Setup guide</span>
+              <h1>Getting started</h1>
+            </div>
+            <p class="topbar-sub">Set up Derma Insight in about 15 minutes. Your progress saves as you go.</p>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="merchant-profile" id="merchantProfile" aria-haspopup="true">
+              <button id="merchantBtn" class="merchant-btn" aria-expanded="false">
+                <span class="avatar" id="merchantAvatar">DI</span>
+                <span class="merchant-name" id="merchantName">Merchant</span>
+                <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="merchant-menu hidden" id="merchantMenu" role="menu">
+                <a href="./settings.html" class="menu-item" role="menuitem">Settings</a>
+                <button class="menu-item" id="logoutBtnSmall" role="menuitem">Log out</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="onboarding-hero" aria-labelledby="onboardingProgressTitle">
+          <div>
+            <h2 id="onboardingProgressTitle">Welcome<span id="onboardingName"></span></h2>
+            <p id="onboardingSummary" class="onboarding-summary" role="status" aria-live="polite">Checking your setup…</p>
+          </div>
+          <div class="onboarding-meter" aria-hidden="true"><span id="onboardingMeterFill"></span></div>
+        </section>
+
+        <ol class="onboarding-steps" id="onboardingSteps" aria-label="Setup steps">
+          <li class="onboarding-step" data-step="account">
+            <span class="onboarding-check" aria-hidden="true"></span>
+            <div class="onboarding-body">
+              <h3>Create your account</h3>
+              <p>Your account is ready. You can change your business name in Settings at any time.</p>
+              <p class="onboarding-state" data-state></p>
+              <div class="onboarding-actions"><a class="btn btn-secondary" href="./settings.html">Review settings</a></div>
+            </div>
+          </li>
+
+          <li class="onboarding-step" data-step="data">
+            <span class="onboarding-check" aria-hidden="true"></span>
+            <div class="onboarding-body">
+              <h3>Bring in your sales data</h3>
+              <p>Connect your Shopify store to sync products, customers and the last 60 days of orders, or import CSV files from any other platform. Every CSV is previewed and checked before it's saved.</p>
+              <p class="onboarding-state" data-state></p>
+              <div class="onboarding-actions">
+                <a class="btn btn-primary" href="./settings.html#shopify-connection" data-primary-for="shopify">Connect Shopify</a>
+                <a class="btn btn-secondary" href="./imports.html" data-primary-for="custom">Import CSV files</a>
+              </div>
+            </div>
+          </li>
+
+          <li class="onboarding-step" data-step="skinProfiles">
+            <span class="onboarding-check" aria-hidden="true"></span>
+            <div class="onboarding-body">
+              <h3>Add skin type and concern tags <span class="onboarding-optional">Optional</span></h3>
+              <p>If you record customers' skin type or skin concern, for example from a quiz or a sign-up form, import them in the customers CSV. They unlock customer groups and product performance by skin type and concern. Only import tags your customers have agreed to share.</p>
+              <p class="onboarding-state" data-state></p>
+              <div class="onboarding-actions"><a class="btn btn-secondary" href="./imports.html">Import customer tags</a></div>
+            </div>
+          </li>
+
+          <li class="onboarding-step" data-step="dashboard">
+            <span class="onboarding-check" aria-hidden="true"></span>
+            <div class="onboarding-body">
+              <h3>Read your first weekly review</h3>
+              <p>Your dashboard shows revenue, top products, repeat buyers and product picks. Open "Why this number?" on any figure to see exactly how it was worked out.</p>
+              <p class="onboarding-state" data-state></p>
+              <div class="onboarding-actions"><a class="btn btn-secondary" href="./dashboard.html">Open the dashboard</a> <a class="btn btn-secondary" href="./segment.html">See customer groups</a></div>
+            </div>
+          </li>
+
+          <li class="onboarding-step" data-step="checkIns">
+            <span class="onboarding-check" aria-hidden="true"></span>
+            <div class="onboarding-body">
+              <h3>Start buyer check-ins</h3>
+              <p>Download personal check-in links for a product and send them from your email tool 2, 4 and 8 weeks after purchase. When 10 buyers have checked in, the product earns a public Derma Insight Verified page.</p>
+              <p class="onboarding-state" data-state></p>
+              <div class="onboarding-actions"><a class="btn btn-secondary" href="./checkins.html">Set up check-ins</a></div>
+            </div>
+          </li>
+        </ol>
+
+        <section class="onboarding-help" aria-labelledby="onboardingHelpTitle">
+          <h2 id="onboardingHelpTitle">Need a hand?</h2>
+          <p>We'll help you get set up. We'll never ask for your password, Shopify access token or a full customer export.</p>
+          <div class="onboarding-actions">
+            <a class="btn btn-secondary" href="./contact.html">Contact us</a>
+            <a class="btn btn-secondary" href="./news.html">Browse industry news</a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/layout.js"></script>
+    <script src="./js/onboarding.js"></script>
+  </body>
+</html>

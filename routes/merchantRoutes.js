@@ -3,6 +3,8 @@ const router = express.Router();
 
 const merchantAuthMiddleware = require("../middleware/merchantAuthMiddleware");
 const { getProfile, updateProfile } = require("../controllers/merchantProfileController");
+const { getOnboarding } = require("../controllers/onboardingController");
+const { deleteAccount } = require("../controllers/accountController");
 
 const protectMerchant =
   merchantAuthMiddleware.protectMerchant ||
@@ -15,5 +17,7 @@ router.use("/profile", (req, res, next) => {
 });
 router.get("/profile", protectMerchant, getProfile);
 router.patch("/profile", protectMerchant, updateProfile);
+router.get("/onboarding", protectMerchant, getOnboarding);
+router.delete("/account", protectMerchant, deleteAccount);
 
 module.exports = router;

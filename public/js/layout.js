@@ -6,6 +6,7 @@
   const mobileLayoutQueryList = window.matchMedia(MOBILE_LAYOUT_QUERY);
   // 20px line icons drawn in currentColor, so they follow the nav text colour.
   const ICON_PATHS = {
+    start: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
     overview: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4v4h6V4zM4 20h6v-3H4z"/>',
     products: '<path d="M9 3h6v3l2 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z"/><path d="M7 12h10"/>',
     recommendations: '<path d="M4 6h10M4 12h10M4 18h7"/><path d="M16 15l2 2 4-4"/>',
@@ -17,6 +18,7 @@
   };
   const navIcon = (key) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[key] || ''}</svg>`;
   const SIDEBAR_ITEMS = [
+    { key: "start", href: "./onboarding.html", icon: navIcon("start"), label: "Getting started" },
     { key: "overview", href: "./dashboard.html", icon: navIcon("overview"), label: "Overview" },
     { key: "products", href: "./dashboard.html#products", icon: navIcon("products"), label: "Products" },
     { key: "recommendations", href: "./dashboard.html#recommendations", icon: navIcon("recommendations"), label: "Recommendations" },
@@ -67,7 +69,7 @@
       <nav class="sidebar-nav" aria-label="Dashboard navigation">
         ${navHtml}
       </nav>
-      <button class="btn btn-logout" id="logoutBtn" type="button">Logout</button>
+      <button class="btn btn-logout" id="logoutBtn" type="button">Log out</button>
     `;
 
     sidebar.dataset.diSidebarRendered = "1";

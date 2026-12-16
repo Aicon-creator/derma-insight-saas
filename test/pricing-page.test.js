@@ -6,7 +6,7 @@ const read = (name) => fs.readFileSync(path.join(__dirname, "../public", name), 
 
 test("pricing page states one flat price in pounds and links to sign-up", () => {
   const html = read("pricing.html");
-  assert.match(html, /£29<\/span> <span class="pricing-period">a month/);
+  assert.match(html, /£15<\/span> <span class="pricing-period">a month/);
   assert.match(html, /No order limits, no credits, no annual contract/);
   assert.match(html, /href="\.\/signup\.html"/);
   assert.doesNotMatch(html, /\$\d/, "no dollar prices");

@@ -5,7 +5,6 @@ const dotenv = require("dotenv");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const authLimiter = require("./middleware/rateLimiter");
 
 dotenv.config();
 
@@ -118,7 +117,6 @@ app.use(express.static(publicDirectory));
 /*
  * API routes
  */
-const authRoutes = require("./routes/authRoutes");
 const merchantAuthRoutes = require("./routes/merchantAuthRoutes");
 const merchantRoutes = require("./routes/merchantRoutes");
 const simRoutes = require("./routes/simRoutes");
@@ -131,7 +129,6 @@ const importsRoutes = require("./routes/importsRoutes");
 const newsRoutes = require("./routes/newsRoutes");
 const checkInRoutes = require("./routes/checkInRoutes");
 
-app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/merchants/auth", merchantAuthRoutes);
 app.use("/api", apiLimiter);
 app.use("/api/merchants", merchantRoutes);
@@ -164,6 +161,10 @@ app.get("/api", (req, res) => {
  * This only runs when neither a static file nor an API route matched.
  */
 app.use((req, res) => {
+  // Browsers asking for a page get a readable page; API clients get JSON.
+  if (req.method === "GET" && !req.path.startsWith("/api") && req.accepts(["json", "html"]) === "html") {
+    return res.status(404).sendFile(path.join(publicDirectory, "404.html"));
+  }
   res.status(404).json({
     status: "fail",
     message: `Route not found: ${req.originalUrl}`
