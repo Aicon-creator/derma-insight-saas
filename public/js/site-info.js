@@ -7,7 +7,7 @@
     companyNumber: "",      // Companies House number, if incorporated
     registeredAddress: "29 Llantwit Rd, Treforest, Pontypridd CF37 1TY",
     icoNumber: "",          // ICO data protection fee registration number
-    supportEmail: "",       // e.g. "support@dermainsight.co.uk"
+    supportEmail: "support@dermainsight.co.uk",
     bookingUrl: ""          // e.g. a Calendly or Cal.com link for a setup call
   };
   window.DI_SITE_INFO = SITE_INFO;
