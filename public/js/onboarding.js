@@ -22,13 +22,15 @@ requireAuth();
 
   function render(data) {
     const { counts, steps, shopify, platformType } = data;
+    const tiktok = data.tiktok || {};
     try {
       const name = JSON.parse(localStorage.getItem("merchantData") || "null")?.ownerName;
       if (name) document.getElementById("onboardingName").textContent = `, ${String(name).split(" ")[0]}`;
     } catch { /* no saved name */ }
 
     // Lead with the route the merchant chose at sign-up.
-    const preferred = shopify.state === "connected" || platformType === "shopify" ? "shopify" : "custom";
+    const preferred = shopify.state === "connected" || platformType === "shopify" ? "shopify"
+      : tiktok.state === "connected" || tiktok.lastImportAt || platformType === "tiktok" ? "tiktok" : "custom";
     document.querySelectorAll("[data-primary-for]").forEach((link) => {
       const isPrimary = link.dataset.primaryFor === preferred;
       link.classList.toggle("btn-primary", isPrimary);
@@ -41,8 +43,10 @@ requireAuth();
     if (steps.data) dataText = `Done: ${plural(counts.products, "product", "products")}, ${plural(counts.customers, "customer", "customers")} and ${plural(counts.purchases, "purchase", "purchases")}.`;
     else if (shopify.state === "connected" && shopify.lastSyncStatus !== "complete") dataText = "Shopify is connected. Run your first sync in Settings.";
     else if (shopify.state === "reconnect_required") dataText = "Shopify needs reconnecting in Settings.";
+    else if (tiktok.state === "connected" && tiktok.lastSyncStatus !== "complete") dataText = "TikTok Shop is connected. Run your first sync in Settings.";
+    else if (tiktok.state === "reconnect_required") dataText = "TikTok Shop needs reconnecting in Settings.";
     else if (counts.products || counts.customers) dataText = `So far: ${plural(counts.products, "product", "products")} and ${plural(counts.customers, "customer", "customers")}. Import purchases to see sales.`;
-    else dataText = "No data yet.";
+    else dataText = data.sample?.loaded ? "No data of your own yet. Remove the sample data when you're ready to add it." : "No data yet.";
     setStep("data", steps.data, dataText);
 
     setStep("skinProfiles", steps.skinProfiles, steps.skinProfiles
@@ -62,9 +66,62 @@ requireAuth();
       : `${done} of ${TRACKED.length} steps done. Pick up where you left off below.`;
   }
 
-  apiRequest("/api/merchants/onboarding")
-    .then(render)
-    .catch((error) => {
-      summary.textContent = error.message || "We couldn't check your setup. Refresh the page to try again.";
-    });
+  // Sample data card: offered only to an account with no data of its own.
+  const sampleCard = document.getElementById("sampleCard");
+  const sampleStatus = sampleCard.querySelector("[data-sample-status]");
+  const loadBtn = document.getElementById("sampleLoadBtn");
+  const viewBtn = document.getElementById("sampleViewBtn");
+  const removeBtn = document.getElementById("sampleRemoveBtn");
+
+  function renderSample(sample) {
+    sampleCard.hidden = !sample.loaded && !sample.canLoad;
+    loadBtn.hidden = sample.loaded;
+    viewBtn.hidden = !sample.loaded;
+    removeBtn.hidden = !sample.loaded;
+    sampleStatus.textContent = sample.loaded ? "Sample data is loaded. Every page now shows the fictional shop." : "";
+  }
+
+  async function loadSampleStatus() {
+    try { renderSample(await apiRequest("/api/sample-data")); } catch { sampleCard.hidden = true; }
+  }
+
+  loadBtn.addEventListener("click", async () => {
+    loadBtn.disabled = true;
+    sampleStatus.textContent = "Building the sample shop…";
+    try {
+      const result = await apiRequest("/api/sample-data", { method: "POST" });
+      renderSample({ loaded: true });
+      sampleStatus.textContent = `${result.message} Added ${n(result.counts.products)} products, ${n(result.counts.customers)} customers and ${n(result.counts.purchases)} purchases.`;
+      loadProgress();
+      window.dispatchEvent(new CustomEvent("di:sample-data-changed"));
+      viewBtn.focus();
+    } catch (error) {
+      sampleStatus.textContent = error.message;
+    } finally { loadBtn.disabled = false; }
+  });
+
+  removeBtn.addEventListener("click", async () => {
+    if (!window.confirm("Remove all sample data? Your own data isn't affected.")) return;
+    removeBtn.disabled = true;
+    try {
+      const result = await apiRequest("/api/sample-data", { method: "DELETE" });
+      await loadSampleStatus();
+      sampleStatus.textContent = result.message;
+      loadProgress();
+      window.dispatchEvent(new CustomEvent("di:sample-data-changed"));
+    } catch (error) {
+      sampleStatus.textContent = error.message;
+    } finally { removeBtn.disabled = false; }
+  });
+
+  function loadProgress() {
+    apiRequest("/api/merchants/onboarding")
+      .then(render)
+      .catch((error) => {
+        summary.textContent = error.message || "We couldn't check your setup. Refresh the page to try again.";
+      });
+  }
+
+  loadSampleStatus();
+  loadProgress();
 })();

@@ -41,6 +41,11 @@ const productSchema = new mongoose.Schema(
 
     imageUrl: { type: String, default: null },
     isActive: { type: Boolean, default: true },
+    tiktokProductId: { type: String, default: undefined },
+    // Normalised title for TikTok products imported from a Seller Center export,
+    // which carries no product ID. Lets a later API sync attach the real ID.
+    tiktokTitleKey: { type: String, default: undefined },
+    sampleData: { type: Boolean },
   },
   { timestamps: true, autoIndex: false }
 );
@@ -48,6 +53,10 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ merchantId: 1, handle: 1 }, { unique: true, partialFilterExpression: { handle: { $type: "string" } } });
 productSchema.index({ merchantId: 1, shopifyStoreDomain: 1, shopifyProductId: 1 }, {
   unique: true, partialFilterExpression: { shopifyProductId: { $type: "string" } }
+});
+
+productSchema.index({ merchantId: 1, tiktokProductId: 1 }, {
+  unique: true, partialFilterExpression: { tiktokProductId: { $type: "string" } }
 });
 
 module.exports = mongoose.models.Product || mongoose.model("Product", productSchema);

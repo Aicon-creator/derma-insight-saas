@@ -22,7 +22,7 @@
             <div class="breadcrumbs">
               <h1>Settings</h1>
             </div>
-            <p class="topbar-sub">Store connection and business profile</p>
+            <p class="topbar-sub">Store connections and business profile</p>
           </div>
 
           <div class="topbar-actions">
@@ -62,6 +62,42 @@
           <p id="shopifyResult" role="status" aria-live="polite"></p>
           <p class="muted" id="shopifyDataNote">Sync is manual and covers the last 60 days of orders. GBP merchandise sales exclude taxes, shipping and general order adjustments. Browsing and cart events are not imported.</p>
           <p class="muted">Disconnecting removes the saved connection and keeps imported records. Uninstall the app in Shopify to revoke its permissions there.</p>
+        </section>
+
+        <section class="card shopify-card tiktok-card" id="tiktok-connection" aria-labelledby="tiktokHeading">
+          <h2 id="tiktokHeading">TikTok Shop</h2>
+          <p id="tiktokStatus" role="status" aria-live="polite">Checking your TikTok Shop connection…</p>
+
+          <div class="tiktok-route" id="tiktokApiRoute">
+            <h3>Connect your shop</h3>
+            <p class="muted">You approve read-only access to orders and products on TikTok. No TikTok password is entered here. UK shops only during the pilot.</p>
+            <div class="shopify-actions">
+              <button class="btn btn-primary" id="tiktokConnectBtn" type="button" disabled>Connect TikTok Shop</button>
+              <button class="btn btn-primary" id="tiktokSyncBtn" type="button" disabled>Sync shop data</button>
+              <button class="btn btn-secondary" id="tiktokRefreshBtn" type="button">Refresh status</button>
+              <button class="btn btn-secondary" id="tiktokDisconnectBtn" type="button" disabled>Disconnect</button>
+            </div>
+          </div>
+
+          <div class="tiktok-route">
+            <h3 id="tiktokExportHeading">Import a Seller Center order export</h3>
+            <ol class="tiktok-steps">
+              <li>In TikTok Shop Seller Center, open <strong>Orders</strong> and choose <strong>Export</strong>.</li>
+              <li>Pick the date range you want and choose <strong>CSV</strong> as the file type.</li>
+              <li>Upload the file here. Running it again with newer exports is safe: orders are updated, never doubled.</li>
+            </ol>
+            <form id="tiktokImportForm" class="shopify-connect-form" aria-labelledby="tiktokExportHeading">
+              <div class="form-field">
+                <label for="tiktokFile">Order export (CSV, up to 5 MB)</label>
+                <input id="tiktokFile" name="file" type="file" accept=".csv,text/csv" required />
+              </div>
+              <button class="btn btn-primary" id="tiktokImportBtn" type="submit">Import orders</button>
+            </form>
+            <p class="muted">Only order IDs, status, dates, products, quantities, prices and a scrambled buyer reference are read. Names, phone numbers and addresses in the export are ignored and never saved.</p>
+          </div>
+
+          <p id="tiktokResult" role="status" aria-live="polite"></p>
+          <p class="muted" id="tiktokDataNote"></p>
         </section>
 
         <section class="card" style="max-width:640px" aria-labelledby="businessProfileHeading">
@@ -116,6 +152,7 @@
     <script src="./js/layout.js"></script>
     <script src="./js/settings.js"></script>
     <script src="./js/shopify.js"></script>
+    <script src="./js/tiktok.js"></script>
     <script src="./js/account-delete.js"></script>
   </body>
 </html>

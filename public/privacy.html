@@ -57,6 +57,7 @@
         <li>Your password, stored only as a one-way hash. We never see it.</li>
         <li>When you accepted our terms, and which version.</li>
         <li>If you connect Shopify: your store address and an access token, stored encrypted, plus the time and result of each sync.</li>
+        <li>If you connect TikTok Shop: your shop's name and ID and an access token, stored encrypted, plus the time and result of each sync or order-export upload.</li>
         <li>Basic technical records, such as server logs of requests and errors, used to keep the service running and secure.</li>
       </ul>
       <h3>Why, and our lawful basis</h3>
@@ -69,9 +70,10 @@
 
     <section id="customers" class="legal-section">
       <h2>4. Shop customer data</h2>
-      <p>When a shop imports a CSV or connects Shopify, Derma Insight stores, on the shop's behalf:</p>
+      <p>When a shop imports a CSV, connects Shopify or brings in TikTok Shop orders, Derma Insight stores, on the shop's behalf:</p>
       <ul>
         <li>Customer names and email addresses, and Shopify customer IDs.</li>
+        <li>For TikTok Shop buyers: a one-way scrambled reference made from the buyer's TikTok username or user ID, so repeat orders can be recognised. The username or ID itself is not stored, and TikTok doesn't share buyers' email addresses. Names, phone numbers and addresses in a TikTok order export are ignored.</li>
         <li>Orders and purchases: which products were bought, when, the quantity and the price.</li>
         <li>Product views and add-to-cart events, if the shop imports them.</li>
         <li>Skin type and skin concern tags the shop has recorded, such as "dry" or "hyperpigmentation", if the shop imports them.</li>
@@ -97,7 +99,7 @@
       <ul>
         <li><strong>Sign-in:</strong> your sign-in token and basic profile, in your browser's local storage, removed when you log out.</li>
         <li><strong>Layout:</strong> whether you collapsed the sidebar.</li>
-        <li><strong>Shopify connection:</strong> a short-lived security cookie, used only while you approve access on Shopify, then discarded.</li>
+        <li><strong>Shopify and TikTok Shop connections:</strong> a short-lived security cookie, used only while you approve access on Shopify or TikTok, then discarded.</li>
         <li><strong>Check-ins:</strong> the check-in link, kept for the current browser tab only.</li>
       </ul>
       <p>Because these are strictly necessary, we don't ask for cookie consent.</p>
@@ -111,6 +113,7 @@
         <li><strong>Our database host</strong> stores the data. <span class="legal-confirm">Provider and data location to be confirmed.</span></li>
         <li><strong>Resend</strong> sends password reset emails, when you request one.</li>
         <li><strong>Shopify</strong>, only if you connect your store. Data comes from Shopify to us; we don't send your customers' data to Shopify.</li>
+        <li><strong>TikTok Shop</strong>, only if you connect your shop. Data comes from TikTok to us; we don't send your customers' data to TikTok.</li>
       </ul>
       <p>Some suppliers may process data outside the UK. Where they do, we rely on UK adequacy regulations or the UK International Data Transfer Agreement or Addendum. The industry news page fetches public headlines from publishers; no personal data is sent to them.</p>
       <p>We may disclose data if the law requires it, or to protect the service and its users from fraud or abuse.</p>
@@ -122,13 +125,14 @@
         <li>Merchant account data: while your account is open. When you close it, we delete your account and everything imported into it within 30 days, except where the law requires us to keep records longer.</li>
         <li>Shop customer data and check-in answers: until the shop deletes it or closes its account.</li>
         <li>Shopify access tokens: deleted when you disconnect Shopify or uninstall the app.</li>
+        <li>TikTok Shop access tokens: deleted when you disconnect TikTok Shop in Settings.</li>
         <li>Server logs: kept only as long as needed for security and fixing problems.</li>
       </ul>
     </section>
 
     <section id="security" class="legal-section">
       <h2>9. Security</h2>
-      <p>Connections are encrypted with HTTPS. Passwords are hashed and Shopify tokens are encrypted. Each shop can only see its own data. Check-in links are signed so they can't be guessed or altered, and sign-in and check-in requests are rate-limited. No system is perfectly secure; if a breach affects your data, we will tell you and, where required, the ICO.</p>
+      <p>Connections are encrypted with HTTPS. Passwords are hashed and Shopify and TikTok Shop tokens are encrypted. Each shop can only see its own data. Check-in links are signed so they can't be guessed or altered, and sign-in and check-in requests are rate-limited. No system is perfectly secure; if a breach affects your data, we will tell you and, where required, the ICO.</p>
     </section>
 
     <section id="rights" class="legal-section">

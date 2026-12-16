@@ -261,7 +261,44 @@
     logoutBtn.dataset.diLogoutBound = '1';
   }
 
+  // A banner on every signed-in page while the fictional sample shop is loaded,
+  // so nobody mistakes it for real trading data. Built without HTML strings.
+  async function renderSampleBanner(){
+    const main = document.querySelector('.dashboard-layout .main-content');
+    if(!main || typeof apiRequest !== 'function' || !localStorage.getItem('merchantToken')) return;
+    let status;
+    try { status = await apiRequest('/api/sample-data'); } catch { return; }
+    document.getElementById('sampleBanner')?.remove();
+    if(!status?.loaded) return;
+    const banner = document.createElement('div');
+    banner.id = 'sampleBanner';
+    banner.className = 'sample-banner';
+    banner.setAttribute('role', 'note');
+    const text = document.createElement('p');
+    text.textContent = "You're looking at sample data for a fictional shop. Remove it when you're ready to add your own.";
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-secondary';
+    remove.textContent = 'Remove sample data';
+    remove.addEventListener('click', async ()=>{
+      if(!window.confirm("Remove all sample data? Your own data isn't affected.")) return;
+      remove.disabled = true;
+      try {
+        await apiRequest('/api/sample-data', { method: 'DELETE' });
+        window.location.reload();
+      } catch (error) {
+        text.textContent = error.message || 'Sample data could not be removed. Try again.';
+        remove.disabled = false;
+      }
+    });
+    banner.append(text, remove);
+    const topbar = main.querySelector(':scope > .topbar');
+    if(topbar) topbar.after(banner); else main.prepend(banner);
+  }
+  window.addEventListener('di:sample-data-changed', renderSampleBanner);
+
   document.addEventListener('DOMContentLoaded', ()=>{
+    renderSampleBanner();
     renderSharedSidebar();
     setupSidebarLogout();
     applySidebarState(); setupSidebarToggle(); renderMerchantProfile(); setupMerchantMenu();

@@ -1,5 +1,8 @@
 const mongoose = require("mongoose");
 
+// Store orders can have guest buyers or deleted products; CSV rows cannot.
+const ORDER_SOURCES = ["shopify", "tiktok"];
+
 const eventSchema = new mongoose.Schema(
   {
     merchantId: {
@@ -11,13 +14,13 @@ const eventSchema = new mongoose.Schema(
     customerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Customer",
-      required: function () { return (this.source || this.getUpdate?.().$set?.source) !== "shopify"; },
+      required: function () { return !ORDER_SOURCES.includes(this.source || this.getUpdate?.().$set?.source); },
       index: true,
     },
     productId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Product",
-      required: function () { return (this.source || this.getUpdate?.().$set?.source) !== "shopify"; },
+      required: function () { return !ORDER_SOURCES.includes(this.source || this.getUpdate?.().$set?.source); },
       index: true,
     },
 
@@ -35,10 +38,13 @@ const eventSchema = new mongoose.Schema(
     sessionId: { type: String, default: null },
     sourceEventId: { type: String, trim: true, default: null },
     dedupeKey: { type: String, trim: true, default: null },
-    source: { type: String, enum: ["csv", "shopify"], default: null },
+    source: { type: String, enum: ["csv", "shopify", "tiktok"], default: null },
     shopifyStoreDomain: { type: String, default: null },
     shopifyOrderId: { type: String, default: null },
     shopifyLineItemId: { type: String, default: null },
+    tiktokOrderId: { type: String, default: undefined },
+    tiktokLineKey: { type: String, default: undefined },
+    sampleData: { type: Boolean },
     occurredAt: { type: Date, default: Date.now, index: true },
   },
   { timestamps: true }

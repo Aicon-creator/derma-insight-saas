@@ -65,7 +65,7 @@ exports.getCustomerSegments = async (req, res) => {
             $sum: { $cond: [{ $eq: ["$type", "purchase"] }, 1, 0] }
           },
           purchaseIdentities: {
-            $addToSet: { $cond: [{ $eq: ["$type", "purchase"] }, { $ifNull: ["$shopifyOrderId", { $toString: "$_id" }] }, null] }
+            $addToSet: { $cond: [{ $eq: ["$type", "purchase"] }, { $ifNull: ["$shopifyOrderId", "$tiktokOrderId", { $toString: "$_id" }] }, null] }
           },
           viewCount: {
             $sum: { $cond: [{ $eq: ["$type", "view"] }, 1, 0] }
@@ -208,7 +208,7 @@ exports.getCustomerSegments = async (req, res) => {
           "Customers with no recorded event history yet.",
         viewedNoPurchaseCustomers:
           "Customers with at least one recorded view event and no recorded purchase events.",
-        repeatBuyers: "Customers with two or more distinct Shopify orders or separately recorded CSV purchase events. Multiple lines in one Shopify order count once.",
+        repeatBuyers: "Customers with two or more distinct Shopify or TikTok Shop orders, or separately recorded CSV purchase events. Multiple lines in one order count once.",
         highValueCustomers:
           "Customers whose total recorded purchase revenue meets or exceeds the selected high-value threshold.",
         overlapNotes:
