@@ -86,7 +86,7 @@ const getRepeatBuyers = async (req, res) => {
       {
         $group: {
           _id: "$customerId",
-          purchaseIdentities: { $addToSet: { $ifNull: ["$shopifyOrderId", { $toString: "$_id" }] } },
+          purchaseIdentities: { $addToSet: { $ifNull: ["$shopifyOrderId", "$tiktokOrderId", { $toString: "$_id" }] } },
         },
       },
       {

@@ -128,6 +128,8 @@ const shopifyRoutes = require("./routes/shopifyRoutes");
 const importsRoutes = require("./routes/importsRoutes");
 const newsRoutes = require("./routes/newsRoutes");
 const checkInRoutes = require("./routes/checkInRoutes");
+const sampleDataRoutes = require("./routes/sampleDataRoutes");
+const tiktokRoutes = require("./routes/tiktokRoutes");
 
 app.use("/api/merchants/auth", merchantAuthRoutes);
 app.use("/api", apiLimiter);
@@ -141,6 +143,8 @@ app.use("/api/shopify", shopifyRoutes);
 app.use("/api/imports", importsRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/checkins", checkInRoutes);
+app.use("/api/sample-data", sampleDataRoutes);
+app.use("/api/tiktok", tiktokRoutes);
 
 /*
  * API information endpoint.

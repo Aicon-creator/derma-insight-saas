@@ -69,7 +69,10 @@ requireAuth();
       tr.append(cell(score.buyers.toLocaleString("en-GB")));
       tr.append(cell(score.satisfaction == null ? "–" : `${score.satisfaction.toFixed(1)} / 5`));
       tr.append(cell(score.wouldBuyAgainPercent == null ? "–" : `${score.wouldBuyAgainPercent}%`));
-      if (score.earned) {
+      if (score.earned && !product.badgeUrl) {
+        // Sample products show the score but never get a public page.
+        tr.append(cell(el("span", "checkins-badge earned", "Verified (sample)")));
+      } else if (score.earned) {
         const link = el("a", "checkins-badge earned", "Verified");
         link.href = product.badgeUrl;
         link.target = "_blank";
@@ -84,7 +87,7 @@ requireAuth();
       download.setAttribute("aria-label", `Download check-in links for ${product.title}`);
       download.addEventListener("click", () => downloadLinks(product, download));
       actions.append(download);
-      if (score.earned) {
+      if (score.earned && product.badgeUrl) {
         const copy = el("button", "btn btn-secondary", "Copy badge link");
         copy.type = "button";
         copy.setAttribute("aria-label", `Copy badge link for ${product.title}`);

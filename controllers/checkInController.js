@@ -35,7 +35,7 @@ exports.listProducts = async (req, res) => {
   try {
     const merchantId = req.merchant._id;
     const [products, purchases, checkIns] = await Promise.all([
-      Product.find({ merchantId }).select("title").lean(),
+      Product.find({ merchantId }).select("title sampleData").lean(),
       latestPurchases(merchantId),
       ProductCheckIn.find({ merchantId }).select("productId customerId stage satisfaction feel wouldBuyAgain createdAt").lean()
     ]);
@@ -60,7 +60,9 @@ exports.listProducts = async (req, res) => {
           title: product.title,
           buyers: buyersByProduct.get(id) || 0,
           score,
-          badgeUrl: score.earned ? `${origin}/verified.html?p=${id}` : null
+          sample: product.sampleData === true,
+          // A fictional sample product never gets a public Verified page.
+          badgeUrl: score.earned && product.sampleData !== true ? `${origin}/verified.html?p=${id}` : null
         };
       })
       .filter((row) => row.buyers > 0 || row.score.checkIns > 0)
@@ -120,7 +122,7 @@ async function resolveToken(token) {
   const customerId = new ObjectId(claim.customerId);
   const [merchant, product, purchase] = await Promise.all([
     Merchant.findById(merchantId).select("businessName").lean(),
-    Product.findOne({ _id: productId, merchantId }).select("title").lean(),
+    Product.findOne({ _id: productId, merchantId }).select("title sampleData").lean(),
     Event.findOne({ merchantId, productId, customerId, type: "purchase" }).sort({ occurredAt: -1 }).select("occurredAt").lean()
   ]);
   if (!merchant || !product || !purchase) {
@@ -162,7 +164,8 @@ exports.submit = async (req, res) => {
     try {
       await ProductCheckIn.create({
         merchantId: resolved.merchantId, productId: resolved.productId, customerId: resolved.customerId,
-        stage, purchasedAt: resolved.purchasedAt, ...answers
+        stage, purchasedAt: resolved.purchasedAt, ...answers,
+        ...(resolved.product.sampleData === true ? { sampleData: true } : {})
       });
     } catch (error) {
       if (error?.code === 11000) return res.status(409).json({ message: `You've already checked in at ${stage} weeks. Thank you!` });
@@ -178,8 +181,8 @@ exports.submit = async (req, res) => {
 exports.getBadge = async (req, res) => {
   try {
     if (!isObjectId(req.params.productId)) return res.status(404).json({ message: "No verified score for this product yet." });
-    const product = await Product.findById(req.params.productId).select("title merchantId").lean();
-    if (!product) return res.status(404).json({ message: "No verified score for this product yet." });
+    const product = await Product.findById(req.params.productId).select("title merchantId sampleData").lean();
+    if (!product || product.sampleData === true) return res.status(404).json({ message: "No verified score for this product yet." });
     const [merchant, checkIns] = await Promise.all([
       Merchant.findById(product.merchantId).select("businessName").lean(),
       ProductCheckIn.find({ merchantId: product.merchantId, productId: product._id })

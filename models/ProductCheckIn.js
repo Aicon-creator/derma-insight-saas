@@ -11,7 +11,8 @@ const productCheckInSchema = new mongoose.Schema(
     satisfaction: { type: Number, min: 1, max: 5, required: true },
     feel: { type: Number, min: 1, max: 5, required: true },
     wouldBuyAgain: { type: String, enum: ["yes", "no", "unsure"], required: true },
-    purchasedAt: { type: Date, required: true }
+    purchasedAt: { type: Date, required: true },
+    sampleData: { type: Boolean }
   },
   { timestamps: true }
 );

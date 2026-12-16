@@ -75,6 +75,15 @@ function getMerchantId(req) {
     : merchantId;
 }
 
+// Explains where the figures come from, for each store the merchant uses.
+// (Sample data has its own banner on every page.)
+function sourceNoteFor(merchant) {
+  const notes = [];
+  if (merchant.shopifyStoreDomain) notes.push("Shopify order sync does not include browsing or cart tracking. Shopify sales use discounted merchandise amounts after refunded/removed units, excluding tax, shipping and general order adjustments; they are not profit. Imported sales are refreshed when you sync.");
+  if (merchant.tiktokShopId || merchant.tiktokLastImportAt) notes.push("TikTok Shop sales are what buyers paid per item after discounts, excluding shipping. TikTok doesn't share browsing data or buyer emails, so TikTok buyers can't be matched to other customers.");
+  return notes.length ? notes.join(" ") : null;
+}
+
 const getOverviewAnalytics = async (req, res) => {
   try {
     const merchantId = req.merchant._id;
@@ -105,11 +114,11 @@ const getOverviewAnalytics = async (req, res) => {
             $sum: { $cond: [{ $eq: ["$type", "purchase"] }, 1, 0] },
           },
           purchaseIdentities: {
-            $addToSet: { $cond: [{ $eq: ["$type", "purchase"] }, { $ifNull: ["$shopifyOrderId", { $toString: "$_id" }] }, null] }
+            $addToSet: { $cond: [{ $eq: ["$type", "purchase"] }, { $ifNull: ["$shopifyOrderId", "$tiktokOrderId", { $toString: "$_id" }] }, null] }
           },
           guestPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $eq: ["$customerId", null] }] }, 1, 0] } },
           unknownProductPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $eq: ["$productId", null] }] }, 1, 0] } },
-          orderLinkedPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $ne: [{ $ifNull: ["$shopifyOrderId", null] }, null] }] }, 1, 0] } },
+          orderLinkedPurchaseLines: { $sum: { $cond: [{ $and: [{ $eq: ["$type", "purchase"] }, { $ne: [{ $ifNull: ["$shopifyOrderId", "$tiktokOrderId", null] }, null] }] }, 1, 0] } },
           purchasedUnits: { $sum: { $cond: [{ $eq: ["$type", "purchase"] }, { $ifNull: ["$quantity", 1] }, 0] } },
           totalRevenue: {
             $sum: {
@@ -327,8 +336,7 @@ const getOverviewAnalytics = async (req, res) => {
         conversionRateRaw: conversionRate,
         conversionRateAnomaly,
         conversionAvailable: (result.uniqueViewers || 0) > 0,
-        sourceNote: req.merchant.shopifyStoreDomain ?
-          "Shopify order sync does not include browsing or cart tracking. Shopify sales use discounted merchandise amounts after refunded/removed units, excluding tax, shipping and general order adjustments; they are not profit. Imported sales are refreshed when you sync." : null,
+        sourceNote: sourceNoteFor(req.merchant),
         uniqueViewers: result.uniqueViewers || 0,
         uniquePurchasingViewers: result.uniquePurchasingViewers || 0,
         customersWithActivityInPeriod: selectedPeriodActiveCustomers[0]?.count || 0,

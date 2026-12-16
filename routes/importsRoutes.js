@@ -35,6 +35,8 @@ const upload = multer({
   }
 });
 
+const { refuseWhileSampleData } = require("../controllers/sampleDataController");
+
 function handleCsvUpload(req, res, next) {
   upload.single("file")(req, res, (error) => {
     if (!error) {
@@ -54,6 +56,6 @@ function handleCsvUpload(req, res, next) {
 }
 
 router.post("/csv/preview", protectMerchant, handleCsvUpload, previewCsvImport);
-router.post("/csv/import", protectMerchant, handleCsvUpload, importCsvData);
+router.post("/csv/import", protectMerchant, refuseWhileSampleData, handleCsvUpload, importCsvData);
 
 module.exports = router;

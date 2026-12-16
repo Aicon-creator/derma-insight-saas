@@ -6,10 +6,12 @@ const Merchant = require("../models/Merchant");
 const Product = require("../models/Product");
 const ProductCheckIn = require("../models/ProductCheckIn");
 const ShopifyOrder = require("../models/ShopifyOrder");
+const TikTokOrder = require("../models/TikTokOrder");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 
-const noLease = () => ({ $or: [{ shopifyLeaseUntil: { $exists: false } }, { shopifyLeaseUntil: null }, { shopifyLeaseUntil: { $lte: new Date() } }] });
+const free = (field) => ({ $or: [{ [field]: { $exists: false } }, { [field]: null }, { [field]: { $lte: new Date() } }] });
+const noLease = () => ({ $and: [free("shopifyLeaseUntil"), free("tiktokLeaseUntil")] });
 
 // Close the account and delete everything stored for it. The password is asked
 // again so a stolen session alone can't erase a shop's data. The merchant is
@@ -26,15 +28,16 @@ const deleteAccount = asyncHandler(async (req, res) => {
 
   // Stop syncing and sign out every session before any data is removed.
   const locked = await Merchant.findOneAndUpdate({ _id: merchantId, ...noLease() }, {
-    $set: { shopifyConnectionState: "disconnected" },
+    $set: { shopifyConnectionState: "disconnected", tiktokConnectionState: "disconnected" },
     $inc: { sessionVersion: 1 },
     $unset: { shopifyTokenCiphertext: 1, shopifyAccessToken: 1, shopifyPendingStateHash: 1, shopifyPendingShop: 1,
-      shopifyPendingExpiresAt: 1, passwordResetTokenHash: 1, passwordResetExpiresAt: 1 }
+      shopifyPendingExpiresAt: 1, passwordResetTokenHash: 1, passwordResetExpiresAt: 1,
+      tiktokTokenCiphertext: 1, tiktokShopCipher: 1, tiktokPendingStateHash: 1, tiktokPendingExpiresAt: 1 }
   }, { new: true, maxTimeMS: 10000 });
-  if (!locked) throw new AppError("A Shopify sync is running. Wait for it to finish, then try again.", 409);
+  if (!locked) throw new AppError("A store sync is running. Wait for it to finish, then try again.", 409);
 
   const opts = { maxTimeMS: 60000 };
-  for (const Model of [ProductCheckIn, Event, ShopifyOrder, Customer, Product, ImportBatch]) {
+  for (const Model of [ProductCheckIn, Event, ShopifyOrder, TikTokOrder, Customer, Product, ImportBatch]) {
     await Model.deleteMany({ merchantId }, opts);
   }
   await Merchant.deleteOne({ _id: merchantId }, opts);

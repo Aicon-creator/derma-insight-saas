@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const protectMerchant = require("../middleware/merchantAuthMiddleware");
 const handlers = require("../controllers/shopifyController");
+const { refuseWhileSampleData } = require("../controllers/sampleDataController");
 const { getShopifyConfig, TEMPORARY_MESSAGE } = require("../services/shopifyService");
 
 router.use((req, res, next) => {
@@ -14,9 +15,9 @@ router.use((req, res, next) => {
   next();
 });
 router.get("/status", protectMerchant, handlers.getShopifyStatus);
-router.get("/connect", protectMerchant, handlers.connectShopify);
+router.get("/connect", protectMerchant, refuseWhileSampleData, handlers.connectShopify);
 router.get("/callback", handlers.shopifyCallback);
-router.post("/sync", protectMerchant, handlers.syncShopifyData);
+router.post("/sync", protectMerchant, refuseWhileSampleData, handlers.syncShopifyData);
 router.post("/disconnect", protectMerchant, handlers.disconnectShopify);
 
 // Driver and upstream errors can include credentials and customer values.

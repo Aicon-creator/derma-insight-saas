@@ -50,6 +50,17 @@
           <div class="onboarding-meter" aria-hidden="true"><span id="onboardingMeterFill"></span></div>
         </section>
 
+        <section class="sample-card" id="sampleCard" aria-labelledby="sampleTitle" hidden>
+          <h2 id="sampleTitle">See it working first, with sample data</h2>
+          <p>Load a fictional skincare shop, with 20 products, 180 customers and four months of browsing, baskets, orders and buyer check-ins, to explore every page before you add your own data. It's clearly labelled as sample data, and one click removes it.</p>
+          <p data-sample-status role="status" aria-live="polite"></p>
+          <div class="onboarding-actions">
+            <button class="btn btn-primary" id="sampleLoadBtn" type="button" hidden>Load sample data</button>
+            <a class="btn btn-primary" id="sampleViewBtn" href="./dashboard.html" hidden>Open the dashboard</a>
+            <button class="btn btn-secondary" id="sampleRemoveBtn" type="button" hidden>Remove sample data</button>
+          </div>
+        </section>
+
         <ol class="onboarding-steps" id="onboardingSteps" aria-label="Setup steps">
           <li class="onboarding-step" data-step="account">
             <span class="onboarding-check" aria-hidden="true"></span>
@@ -65,10 +76,11 @@
             <span class="onboarding-check" aria-hidden="true"></span>
             <div class="onboarding-body">
               <h3>Bring in your sales data</h3>
-              <p>Connect your Shopify store to sync products, customers and the last 60 days of orders, or import CSV files from any other platform. Every CSV is previewed and checked before it's saved.</p>
+              <p>Connect your Shopify store or TikTok shop to bring in products and the last 60 days of orders, or import CSV files from any other platform. TikTok sellers can also upload an order export from Seller Center. Every import is checked before it's saved.</p>
               <p class="onboarding-state" data-state></p>
               <div class="onboarding-actions">
                 <a class="btn btn-primary" href="./settings.html#shopify-connection" data-primary-for="shopify">Connect Shopify</a>
+                <a class="btn btn-secondary" href="./settings.html#tiktok-connection" data-primary-for="tiktok">Connect TikTok Shop</a>
                 <a class="btn btn-secondary" href="./imports.html" data-primary-for="custom">Import CSV files</a>
               </div>
             </div>
@@ -107,7 +119,7 @@
 
         <section class="onboarding-help" aria-labelledby="onboardingHelpTitle">
           <h2 id="onboardingHelpTitle">Need a hand?</h2>
-          <p>We'll help you get set up. We'll never ask for your password, Shopify access token or a full customer export.</p>
+          <p>We'll help you get set up. We'll never ask for your password, Shopify or TikTok access details, or a full customer export.</p>
           <div class="onboarding-actions">
             <a class="btn btn-secondary" href="./contact.html">Contact us</a>
             <a class="btn btn-secondary" href="./news.html">Browse industry news</a>

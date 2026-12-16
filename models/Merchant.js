@@ -21,7 +21,9 @@ const merchantSchema = new mongoose.Schema(
     passwordResetExpiresAt: { type: Date, select: false },
     passwordResetRequestedAt: { type: Date, select: false },
 
-    platformType: { type: String, enum: ["custom", "shopify"], default: "custom" },
+    platformType: { type: String, enum: ["custom", "shopify", "tiktok"], default: "custom" },
+    // Set while the fictional sample shop is loaded. Real imports wait until it's removed.
+    sampleDataLoadedAt: { type: Date, default: null },
     termsVersion: { type: String, default: null },
     termsAcceptedAt: { type: Date, default: null },
     shopifyStoreDomain: { type: String, default: null },
@@ -38,6 +40,22 @@ const merchantSchema = new mongoose.Schema(
     shopifyPendingExpiresAt: { type: Date, select: false },
     shopifyLeaseId: { type: String, select: false },
     shopifyLeaseUntil: { type: Date, select: false },
+
+    // TikTok Shop (UK). Tokens are sealed with AES-256-GCM like Shopify's.
+    tiktokShopId: { type: String, default: null },
+    tiktokShopName: { type: String, default: null },
+    tiktokShopCipher: { type: String, default: null, select: false },
+    tiktokTokenCiphertext: { type: String, default: null, select: false },
+    tiktokConnectionState: { type: String, enum: ["disconnected", "connected", "reconnect_required"], default: "disconnected" },
+    tiktokConnectedAt: { type: Date, default: null },
+    tiktokLastSyncAt: { type: Date, default: null },
+    tiktokLastSyncStatus: { type: String, enum: ["never", "running", "complete", "failed"], default: "never" },
+    tiktokLastSyncSummary: { type: mongoose.Schema.Types.Mixed, default: null },
+    tiktokLastImportAt: { type: Date, default: null },
+    tiktokPendingStateHash: { type: String, select: false },
+    tiktokPendingExpiresAt: { type: Date, select: false },
+    tiktokLeaseId: { type: String, select: false },
+    tiktokLeaseUntil: { type: Date, select: false },
 
     subscriptionTier: { type: String, default: "free" },
   },

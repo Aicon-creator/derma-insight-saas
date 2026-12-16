@@ -52,7 +52,7 @@ const registerMerchant = asyncHandler(async (req, res) => {
     ownerName,
     email,
     password,
-    platformType: platformType === "shopify" ? "shopify" : "custom",
+    platformType: ["shopify", "tiktok"].includes(platformType) ? platformType : "custom",
     termsVersion: TERMS_VERSION,
     termsAcceptedAt: new Date(),
   });
