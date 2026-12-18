@@ -14,7 +14,7 @@
       <span class="brand-name">Derma Insight</span>
     </a>
     <h1 id="legal-title">Information security policy</h1>
-    <p class="legal-updated">Last updated: 16 December 2026</p>
+    <p class="legal-updated">Last updated: 18 December 2026</p>
 
     <p class="legal-lead">This policy explains how <span data-site="legalName" data-fallback="the business that operates Derma Insight"></span> protects the data that shops bring into Derma Insight and the data about our own merchant users. It sits alongside our <a href="./privacy.html">privacy notice</a> and <a href="./data-processing.html">data processing terms</a>.</p>
 
@@ -24,11 +24,13 @@
     </section>
 
     <section class="legal-section" aria-labelledby="sec-data">
-      <h2 id="sec-data">2. The data we protect</h2>
+      <h2 id="sec-data">2. The data we protect and how we classify it</h2>
+      <p>We put all data into one of four classes. The class decides how it is handled.</p>
       <ul>
-        <li>Shop data: customers, products, orders, browsing and basket events, skin type and concern tags the shop chooses to import, and buyer check-in answers. The shop controls this data and we process it on its behalf.</li>
-        <li>Merchant account data: names, email addresses, hashed passwords and shop details.</li>
-        <li>Store connection data: encrypted access tokens for Shopify and TikTok Shop.</li>
+        <li><strong>Secret:</strong> passwords, encryption keys, and Shopify and TikTok Shop access tokens. Passwords are hashed, and tokens are encrypted before they are stored. Keys are kept only in the hosting provider's protected settings. Never shared, emailed or shown on screen in the app.</li>
+        <li><strong>Confidential:</strong> personal data and shop data. This covers customers, orders, browsing and basket events, skin type and concern tags the shop chooses to import, buyer check-in answers, and merchant names and email addresses. Encrypted in transit and at rest, visible only to the shop it belongs to, and to the founder when section 5 allows it. The shop controls its customers' data and we process it on its behalf.</li>
+        <li><strong>Internal:</strong> logs, settings and working documents that contain no secrets. Available only to the founder.</li>
+        <li><strong>Public:</strong> this website, our published policies and our source code, which contains no secrets or personal data.</li>
       </ul>
       <p>We collect only what the product needs. For TikTok Shop, buyers are recorded only as a one-way scrambled reference, and names, phone numbers and addresses in order exports are ignored and never stored. Derma Insight doesn't take card payments from shoppers and holds no payment card data.</p>
     </section>
@@ -37,7 +39,7 @@
       <h2 id="sec-hosting">3. Hosting and network security</h2>
       <ul>
         <li>The application runs on Render's managed hosting. We don't run our own servers; Render runs each service in its own isolated environment, maintains the underlying systems and provides protection against network attacks.</li>
-        <li>The database is hosted on MongoDB Atlas. It accepts connections only from addresses on its access list, which is limited to the application's hosting, and every connection needs a database username and password.</li>
+        <li>The database is hosted on MongoDB Atlas. It accepts connections only from addresses on its access list, which is limited to the application's hosting and the founder's own connection, and every connection needs a database username and password.</li>
         <li>Shop data is stored only in the production database. Test and development work uses separate test databases with fictional data.</li>
       </ul>
     </section>
@@ -55,6 +57,7 @@
 
     <section class="legal-section" aria-labelledby="sec-access">
       <h2 id="sec-access">5. Access control</h2>
+      <p>We follow the principle of least privilege: people and systems get only the access they need, and it is removed when they no longer need it. This is how that works in practice:</p>
       <ul>
         <li>Only the founder can access the production systems: hosting, database, code repository, domain and email. Each of these accounts uses a unique password and two-step verification.</li>
         <li>Passwords, keys and other secrets are kept in the hosting provider's protected settings and never committed to the code repository.</li>
@@ -65,17 +68,29 @@
       </ul>
     </section>
 
+    <section class="legal-section" aria-labelledby="sec-devices">
+      <h2 id="sec-devices">6. Devices and daily working</h2>
+      <p>Any computer used to work on Derma Insight must have:</p>
+      <ul>
+        <li>malware protection, disk encryption and a firewall turned on;</li>
+        <li>security updates installed automatically;</li>
+        <li>a password, and a screen that locks by itself within 15 minutes.</li>
+      </ul>
+      <p>Passwords must be unique to each account, with two-step verification wherever we manage the service. Shop data isn't printed, kept on paper or copied to laptops, phones or removable drives, and screens are locked when left unattended.</p>
+    </section>
+
     <section class="legal-section" aria-labelledby="sec-development">
-      <h2 id="sec-development">6. Secure development</h2>
+      <h2 id="sec-development">7. Secure development and vulnerability management</h2>
       <ul>
         <li>Every change is made through a pull request and runs an automated test suite before it is released. The tests include checks that shops can't see each other's data and that secrets are never sent to the browser.</li>
         <li>Security headers are set on every response, and requests from other websites are restricted.</li>
-        <li>We act promptly on security advisories for the software packages we use.</li>
+        <li>The software packages we use are monitored automatically for known vulnerabilities, and the founder is alerted when one is found. We aim to fix critical and high-severity problems within 7 days and others within 30 days.</li>
+        <li>We also act on reports sent to us, as described in section 12.</li>
       </ul>
     </section>
 
     <section class="legal-section" aria-labelledby="sec-monitoring">
-      <h2 id="sec-monitoring">7. Monitoring</h2>
+      <h2 id="sec-monitoring">8. Monitoring</h2>
       <ul>
         <li>The application records errors and rate-limits repeated requests. Logs are kept by our hosting provider and used only to run and fix the service.</li>
         <li>Hosting and database alerts go to the founder, who reviews unusual activity, failed connections and outages.</li>
@@ -83,29 +98,31 @@
     </section>
 
     <section class="legal-section" aria-labelledby="sec-retention">
-      <h2 id="sec-retention">8. Retention and deletion</h2>
+      <h2 id="sec-retention">9. Retention and deletion</h2>
       <p>We keep data only as long as our <a href="./privacy.html">privacy notice</a> describes. A merchant can disconnect a store at any time, which deletes its access token. Deleting an account removes the shop's customers, products, orders, events and check-ins and signs out every session.</p>
     </section>
 
     <section class="legal-section" aria-labelledby="sec-incidents">
-      <h2 id="sec-incidents">9. Incident response</h2>
+      <h2 id="sec-incidents">10. Incident response</h2>
+      <p>The founder leads the response to every incident: deciding how serious it is, containing it, and telling the people affected. Anyone can report a suspected incident to <a data-site="supportEmail" data-fallback="our support address (shown on the contact page)"></a>, and we contact affected shops at their account email address.</p>
       <p>If we suspect a security incident, we will:</p>
       <ol>
         <li>Contain it: revoke or rotate affected passwords, keys and tokens and close the route it used.</li>
         <li>Find out what happened, which data and shops are affected, and the likely impact.</li>
         <li>Tell affected shops without undue delay, with the information they need to meet their own obligations, as our <a href="./data-processing.html">data processing terms</a> require.</li>
+        <li>Tell the platform the data came from, such as TikTok Shop or Shopify, without undue delay if its data is involved.</li>
         <li>Report a personal data breach to the Information Commissioner's Office within 72 hours of becoming aware of it where the law requires us to.</li>
         <li>Fix the cause, record what happened and what we changed, and update this policy if needed.</li>
       </ol>
     </section>
 
     <section class="legal-section" aria-labelledby="sec-suppliers">
-      <h2 id="sec-suppliers">10. Suppliers</h2>
+      <h2 id="sec-suppliers">11. Suppliers</h2>
       <p>We use a small number of established suppliers, listed in our <a href="./data-processing.html#dp-subs">data processing terms</a>, and give each only the data it needs. Shopify and TikTok send data to us only when a merchant connects them; we don't send customers' data to them.</p>
     </section>
 
     <section class="legal-section" aria-labelledby="sec-report">
-      <h2 id="sec-report">11. Reporting a security issue</h2>
+      <h2 id="sec-report">12. Reporting a security issue</h2>
       <p>If you think you've found a security problem in Derma Insight, email <a data-site="supportEmail" data-fallback="our support address (shown on the contact page)"></a> with "Security" in the subject. Please don't access, change or delete data that isn't yours, and give us reasonable time to fix the problem before telling anyone else. We'll reply within 5 working days.</p>
     </section>
   </main>
