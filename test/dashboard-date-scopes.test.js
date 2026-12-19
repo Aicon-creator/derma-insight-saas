@@ -160,3 +160,30 @@ test("product buyer-rate and revenue sorting still use the correct numeric field
     assert.deepEqual(order(), expected);
   }
 });
+
+test("revenue chart dates never overlap, at any width or date range", () => {
+  const { context } = harness();
+  for (const days of [7, 30, 90]) {
+    const count = days + 1;
+    for (let width = 220; width <= 1600; width += 20) {
+      const shown = [...Array(count).keys()].filter((index) => context.showsChartDate(index, count, width, days));
+      assert.equal(shown[0], 0, "The first date shows");
+      assert.equal(shown.at(-1), count - 1, "The last date shows");
+      const gaps = shown.slice(1).map((index, i) => ((index - shown[i]) * width) / (count - 1));
+      assert.ok(Math.min(...gaps) >= 80, `${days} days at ${width}px leaves ${Math.min(...gaps)}px`);
+    }
+  }
+  assert.equal(context.showsChartDate(0, 1, 300, 7), true, "A single day keeps its date");
+});
+
+test("revenue chart dates are spaced from the current axis width, not the width at load", async () => {
+  const run = harness();
+  const loading = run.start(30);
+  const data = Array.from({ length: 31 }, (_, i) => ({ date: new Date(Date.UTC(2026, 10, 19 + i)).toISOString().slice(0, 10), revenue: 5, purchases: 1 }));
+  for (const request of run.pending) request.resolve(request.endpoint.includes("/revenue-over-time") ? { data } : {});
+  await loading;
+  const { callback } = run.charts.at(-1).config.options.scales.x.ticks;
+  const shownAt = (width) => data.filter((_, index) => callback.call({ width }, index, index)).length;
+  assert.equal(shownAt(260), 4);
+  assert.ok(shownAt(1500) > shownAt(260));
+});
