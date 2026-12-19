@@ -22,18 +22,18 @@ function describePopularRecommendation(product) {
       return "A high share of product viewers also purchased in the selected period.";
     }
 
-    return "Strong purchase activity in the selected period with revenue already proven.";
+    return "Sold in the selected period.";
   }
 
   if (Number(product.addToCart || 0) > Number(product.purchases || 0)) {
-    return "Growing interest with cart activity that has room to convert into more purchases.";
+    return "Added to carts more often than it was bought in the selected period.";
   }
 
   if (Number(product.views || 0) > 0 && Number(product.purchases || 0) === 0) {
-    return "Frequently viewed in the selected period, but purchases have not followed through yet.";
+    return "Viewed but not bought in the selected period.";
   }
 
-  return "Strong recent engagement across customer interactions for this product.";
+  return "Has customer activity in the selected period.";
 }
 
 const getPopularRecommendations = async (req, res) => {
@@ -524,6 +524,7 @@ function recommendationReasonFor(customer) {
 }
 
 module.exports = {
+  describePopularRecommendation,
   recommendationReasonFor,
   getPopularRecommendations,
   getAlsoViewedRecommendations,
