@@ -147,7 +147,7 @@ function formatSelectedWindow(period) {
 const AVERAGE_VALUE_LABELS = {
   order: { label: "Average order value", caption: "Revenue ÷ distinct source orders · selected period" },
   line: { label: "Average per purchase line", caption: "Revenue ÷ purchase lines · CSV rows aren't grouped into orders" },
-  mixed: { label: "Average per order or CSV line", caption: "Shopify lines grouped by order; each CSV row counted separately" },
+  mixed: { label: "Average per order or CSV line", caption: "Shopify and TikTok Shop lines grouped by order; each CSV row counted separately" },
   none: { label: "Average purchase value", caption: "No purchases in the selected period" },
 };
 
@@ -762,7 +762,7 @@ async function loadCustomerIntelligence(request) {
       "repeatBuyersList",
       data.repeatBuyers,
       "No repeat buyers are recorded yet.",
-      "2+ Shopify orders or separate CSV purchases"
+      "2+ Shopify or TikTok Shop orders, or separate CSV purchases"
     );
     renderCustomerList(
       "inactiveUsersList",
