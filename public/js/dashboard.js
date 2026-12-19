@@ -805,6 +805,19 @@ function getTickStep(days) {
   return 10;
 }
 
+// Room for one date such as "19 Nov 2026" plus a gap, in pixels.
+const CHART_DATE_WIDTH = 84;
+
+// The first and last dates always show. Dates between them show at a regular
+// step, widened when the axis is too narrow, and never right beside the last.
+function showsChartDate(index, count, axisWidth, days) {
+  const last = count - 1;
+  if (index === 0 || index === last) return true;
+  const room = Math.ceil((CHART_DATE_WIDTH * last) / Math.max(axisWidth || 0, 1));
+  const step = Math.max(getTickStep(days), room);
+  return index % step === 0 && last - index >= Math.max(room, step / 2);
+}
+
 async function loadRevenueChart(request) {
   const canvas = document.getElementById("revenueChart");
   const chartEmptyState = document.getElementById("chartEmptyState");
@@ -841,10 +854,6 @@ async function loadRevenueChart(request) {
     const rawDates = data.map((entry) => entry.date || entry._id);
     const values = data.map((entry) => Number(entry.revenue || 0));
     const purchases = data.map((entry) => Number(entry.purchases || 0));
-    // Narrow charts get about four labels; the last date always shows, so drop
-    // a stepped label that would collide with it.
-    const isNarrowChart = (canvas.parentElement?.clientWidth || canvas.clientWidth || 0) < 520;
-    const tickStep = isNarrowChart ? Math.max(1, Math.ceil(labels.length / 3)) : getTickStep(request.days);
 
     if (revenueChartInstance) {
       revenueChartInstance.destroy();
@@ -901,16 +910,9 @@ async function loadRevenueChart(request) {
               color: "#5d6c70",
               autoSkip: false,
               maxRotation: 0,
-              callback: (_, index) => {
-                if (
-                  index === 0 ||
-                  index === labels.length - 1 ||
-                  (index % tickStep === 0 && labels.length - 1 - index >= tickStep / 2)
-                ) {
-                  return labels[index];
-                }
-
-                return "";
+              // Runs again on every resize, so turning a phone re-spaces the dates.
+              callback(_, index) {
+                return showsChartDate(index, labels.length, this.width, request.days) ? labels[index] : "";
               },
             },
           },
