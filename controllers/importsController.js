@@ -1020,10 +1020,6 @@ async function importProducts(importPreview, merchantId) {
   });
 }
 
-function isDuplicateKeyError(error) {
-  return Boolean(error && error.code === 11000);
-}
-
 async function updateCustomerLastSeenFromEvents(persistedEvents, merchantId) {
   if (persistedEvents.length === 0) {
     return;
@@ -1088,6 +1084,8 @@ async function fetchPersistedEventsForDedupeKeys(dedupeKeys, merchantId) {
   ).lean();
 }
 
+const EVENT_WRITE_BATCH_SIZE = 500;
+
 async function importEvents(importPreview, merchantId) {
   const eventDocuments = importPreview.eventImportRows || [];
   const dedupeKeys = eventDocuments.map((eventDocument) => eventDocument.dedupeKey);
@@ -1142,30 +1140,28 @@ async function importEvents(importPreview, merchantId) {
 
   let importedCount = 0;
 
-  for (const eventDocument of newEvents) {
+  // Sent in groups: one round trip per row is too slow for a full-size file.
+  for (let start = 0; start < newEvents.length; start += EVENT_WRITE_BATCH_SIZE) {
+    const operations = newEvents.slice(start, start + EVENT_WRITE_BATCH_SIZE).map((eventDocument) => ({
+      updateOne: {
+        filter: { merchantId, dedupeKey: eventDocument.dedupeKey },
+        update: { $setOnInsert: eventDocument },
+        upsert: true
+      }
+    }));
+
     try {
-      const writeResult = await Event.updateOne(
-        {
-          merchantId,
-          dedupeKey: eventDocument.dedupeKey
-        },
-        {
-          $setOnInsert: eventDocument
-        },
-        {
-          upsert: true
-        }
-      );
-
-      if (Number(writeResult.upsertedCount || 0) > 0) {
-        importedCount += 1;
-      }
+      const writeResult = await Event.bulkWrite(operations, { ordered: false, throwOnValidationError: true });
+      importedCount += Number(writeResult.upsertedCount || 0);
     } catch (error) {
-      if (isDuplicateKeyError(error)) {
-        continue;
+      // A row saved by another upload at the same moment is a skip, not a failure.
+      const writeErrors = Array.isArray(error?.writeErrors) ? error.writeErrors : [];
+      const onlyDuplicates = writeErrors.length > 0 && writeErrors.every((entry) => entry.code === 11000) &&
+        !error.result?.getWriteConcernError?.();
+      if (!onlyDuplicates) {
+        throw new AppError("Event import failed. Some rows may already be saved; it's safe to upload the same file again.", 500);
       }
-
-      throw new AppError("Event import failed. Please try again.", 500);
+      importedCount += Number(error.result?.upsertedCount || 0);
     }
   }
 
