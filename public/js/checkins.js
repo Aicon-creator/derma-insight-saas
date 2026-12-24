@@ -104,7 +104,7 @@ requireAuth();
       const data = await apiRequest("/api/checkins/products");
       const products = Array.isArray(data.products) ? data.products : [];
       if (!products.length) {
-        status.textContent = "No products have recorded buyers yet. Connect Shopify or import purchases to start check-ins.";
+        status.textContent = "No products have recorded buyers yet. Add your orders to start check-ins.";
         return;
       }
       render(products);

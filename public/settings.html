@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Settings | Derma Insight</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body data-di-active-nav="settings">
@@ -42,8 +43,10 @@
         </header>
 
         <section class="card shopify-card" id="shopify-connection" aria-labelledby="shopifyHeading">
-          <h2 id="shopifyHeading">Shopify connection</h2>
+          <h2 id="shopifyHeading">Shopify</h2>
           <p id="shopifyStatus" role="status" aria-live="polite">Checking your store connection…</p>
+          <div class="tiktok-route" id="shopifyLiveRoute" hidden>
+          <h3>Connect your store</h3>
           <form id="shopifyConnectForm" class="shopify-connect-form">
             <div class="form-field">
               <label for="shopifyShop">Store address</label>
@@ -57,11 +60,31 @@
             <button class="btn btn-primary" id="shopifySyncBtn" type="button" disabled>Sync store data</button>
             <button class="btn btn-secondary" id="shopifyRefreshBtn" type="button">Refresh status</button>
             <button class="btn btn-secondary" id="shopifyDisconnectBtn" type="button" disabled>Disconnect</button>
-            <a class="btn btn-secondary" href="./dashboard.html">View dashboard</a>
           </div>
           <p id="shopifyResult" role="status" aria-live="polite"></p>
           <p class="muted" id="shopifyDataNote">Sync is manual and covers the last 60 days of orders. GBP merchandise sales exclude taxes, shipping and general order adjustments. Browsing and cart events are not imported.</p>
           <p class="muted">Disconnecting removes the saved connection and keeps imported records. Uninstall the app in Shopify to revoke its permissions there.</p>
+          </div>
+
+          <div class="tiktok-route">
+            <h3 id="shopifyExportHeading">Upload a Shopify order export</h3>
+            <ol class="tiktok-steps">
+              <li>In your Shopify admin, open <strong>Orders</strong> and choose <strong>Export</strong>.</li>
+              <li>Pick the orders you want, choose a CSV format, then <strong>Export orders</strong>. For more than 50 orders, Shopify emails you the file.</li>
+              <li>Upload the CSV here without opening and re-saving it: spreadsheet apps can change the order IDs.</li>
+            </ol>
+            <form id="shopifyImportForm" class="shopify-connect-form" aria-labelledby="shopifyExportHeading">
+              <div class="form-field">
+                <label for="shopifyFile">Order export (CSV, up to 5 MB)</label>
+                <input id="shopifyFile" name="file" type="file" accept=".csv,text/csv" required />
+              </div>
+              <button class="btn btn-primary" id="shopifyImportBtn" type="submit">Import orders</button>
+            </form>
+            <p id="shopifyImportResult" role="status" aria-live="polite"></p>
+            <p class="muted">Uploading again is safe: orders are updated, never doubled. Upload a newer export to pick up refunds and cancellations.</p>
+            <p class="muted">Sales are item prices after discounts, in GBP, excluding shipping. They include VAT if your store's prices do. Only paid orders count. The export doesn't say which item was refunded, so a part refund is spread across the order's items. Each size or variant is its own product unless its main product is already in your account.</p>
+            <p class="muted">Customer names and emails are saved so repeat buyers can be recognised. Phone numbers, addresses, notes and payment references in the file are ignored and never saved.</p>
+          </div>
         </section>
 
         <section class="card shopify-card tiktok-card" id="tiktok-connection" aria-labelledby="tiktokHeading">
@@ -152,6 +175,7 @@
     <script src="./js/layout.js"></script>
     <script src="./js/settings.js"></script>
     <script src="./js/shopify.js"></script>
+    <script src="./js/shopify-export.js"></script>
     <script src="./js/tiktok.js"></script>
     <script src="./js/account-delete.js"></script>
   </body>

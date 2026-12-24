@@ -86,7 +86,7 @@ test("first merchant: registration, persistent profile, CSV imports, date filter
     assert.equal(empty.body.summary.totalCustomers, 0); assert.equal(empty.body.summary.conversionAvailable, false);
     assert.equal((await request("/api/analytics/overview?days=30")).status, 401);
     const dashboard = await (await fetch(base + "/dashboard.html")).text();
-    assert.match(dashboard, /class="btn btn-primary" href="\.\/imports.html">Import CSV data/);
+    for (const route of ["settings.html#shopify-connection", "settings.html#tiktok-connection", "imports.html"]) assert.ok(dashboard.includes(`href="./${route}"`), `${route} is offered to an empty account`);
     assert.doesNotMatch(dashboard, /id="generateDemoDataBtn"/);
     const templates = {};
     for (const type of ["customers", "products", "events"]) {

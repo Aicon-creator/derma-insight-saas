@@ -773,7 +773,7 @@ async function loadCustomerIntelligence(request) {
     renderCustomerList(
       "noActivityCustomersList",
       data.noActivityCustomers,
-      "Every customer has recorded activity already.",
+      Number(summary.activeCustomers || 0) + Number(summary.inactiveCustomers || 0) > 0 ? "Every customer has recorded activity already." : "No customers yet.",
       "No event history"
     );
   } catch (error) {

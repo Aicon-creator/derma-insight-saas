@@ -7,6 +7,7 @@ const Event = require("../models/Event");
 const ShopifyOrder = require("../models/ShopifyOrder");
 const AppError = require("../utils/AppError");
 const { fetchAllPages, shopifyGraphQL } = require("./shopifyService");
+const { EXPORT_SOURCE } = require("./shopifyExport");
 
 const PAGE_INFO = "pageInfo { hasNextPage endCursor }";
 const LINE_FIELDS = `id quantity currentQuantity product { id } priceAfterAllDiscountsBeforeTaxesSet { shopMoney { amount currencyCode } }`;
@@ -227,6 +228,7 @@ async function persistSnapshot(snapshot, merchantId, shop, leaseId, deadline) {
       if (!result) throw new AppError("A product changed during sync. Retry safely.", 409);
       productIds.set(id, result._id); summary.productsProcessed += 1;
     }
+    const hasUploadedOrders = await Event.exists({ merchantId, source: "shopify", shopifyStoreDomain: EXPORT_SOURCE });
     for (const order of snapshot.orders) {
       const counters = await mongoose.connection.transaction(async session => {
         await checkLease(session);
@@ -268,6 +270,10 @@ async function persistSnapshot(snapshot, merchantId, shop, leaseId, deadline) {
           sourceUpdatedAt: order.sourceUpdatedAt, financialStatus: order.financialStatus, cancelled: order.cancelled,
           test: order.test, currency: "GBP", lines: order.lines.map(({ productId, ...line }) => line) } },
         { upsert: true, runValidators: true, session, maxTimeMS: 10000 });
+        // The live order replaces any copy uploaded from an order export, so
+        // the same sale is never counted twice.
+        if (hasUploadedOrders) await Event.deleteMany({ merchantId, source: "shopify", shopifyStoreDomain: EXPORT_SOURCE,
+          shopifyOrderId: order.id }, { session, maxTimeMS: 10000 });
         // Only confirmed removed/refunded lines from this exact source order are
         // retired. Other Shopify orders, CSV and browsing Events are untouched.
         const retired = await Event.deleteMany({ ...filter, source: "shopify", dedupeKey: { $nin: activeKeys } }, { session, maxTimeMS: 10000 });

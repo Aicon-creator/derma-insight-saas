@@ -12,7 +12,7 @@ const getOnboarding = asyncHandler(async (req, res) => {
   // Sample records are left out: the checklist tracks the merchant's own setup.
   const own = { merchantId, sampleData: { $ne: true } };
   const [merchant, products, customers, purchases, skinProfiles, checkIns] = await Promise.all([
-    Merchant.findById(merchantId).select("platformType shopifyConnectionState shopifyLastSyncAt shopifyLastSyncStatus tiktokConnectionState tiktokLastSyncAt tiktokLastSyncStatus tiktokLastImportAt sampleDataLoadedAt").lean(),
+    Merchant.findById(merchantId).select("platformType shopifyConnectionState shopifyLastSyncAt shopifyLastSyncStatus shopifyLastImportAt tiktokConnectionState tiktokLastSyncAt tiktokLastSyncStatus tiktokLastImportAt sampleDataLoadedAt").lean(),
     Product.countDocuments(own, opts),
     Customer.countDocuments(own, opts),
     Event.countDocuments({ ...own, type: "purchase" }, opts),
@@ -25,7 +25,8 @@ const getOnboarding = asyncHandler(async (req, res) => {
     shopify: {
       state: merchant?.shopifyConnectionState || "disconnected",
       lastSyncAt: merchant?.shopifyLastSyncAt || null,
-      lastSyncStatus: merchant?.shopifyLastSyncStatus || "never"
+      lastSyncStatus: merchant?.shopifyLastSyncStatus || "never",
+      lastImportAt: merchant?.shopifyLastImportAt || null
     },
     tiktok: {
       state: merchant?.tiktokConnectionState || "disconnected",

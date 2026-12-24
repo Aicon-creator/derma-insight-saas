@@ -4,12 +4,16 @@ Use this guide for a supervised pilot on the prepared pilot database. The
 database setup and recovery checks are separate release prerequisites; a
 successful import alone does not verify them. Existing demo data stays separate.
 
+Merchants who sell on Shopify or TikTok Shop don't need the CSV templates. They
+upload their order export unchanged in **Settings**: see `shopify-pilot.md` and
+`tiktok-shop.md`. The steps below are for every other platform.
+
 ## Merchant steps
 
 1. Create an account using the merchant's business name, owner name and email.
    Set a password of at least eight characters. Sign out and sign in once to
    confirm access before importing data.
-2. Open **Import CSV data** on the empty dashboard, or **CSV Imports** in the
+2. Open **Import CSV files** on the empty dashboard, or **CSV Imports** in the
    sidebar. Download the customer, product and event templates. They contain
    headings only, so there are no example people or sales to accidentally import.
 3. Fill the customer template with real source records. Email and names are
