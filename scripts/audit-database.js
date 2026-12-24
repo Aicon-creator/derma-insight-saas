@@ -68,9 +68,10 @@ function countInvalidReferences(rows, checks, referenceIndexes) {
     let invalid = 0;
     for (const row of rows) {
       const knownShopifyPurchase = row.source === "shopify" && row.type === "purchase" &&
-        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.myshopify\.com$/.test(row.shopifyStoreDomain || "") &&
         /^gid:\/\/shopify\/Order\/\d+$/.test(row.shopifyOrderId || "") &&
-        /^gid:\/\/shopify\/LineItem\/\d+$/.test(row.shopifyLineItemId || "") && /^[a-f0-9]{64}$/.test(row.dedupeKey || "");
+        (row.shopifyStoreDomain === "order-export" ? /^order-export:[a-f0-9]{16}$/.test(row.shopifyLineItemId || "") :
+          /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.myshopify\.com$/.test(row.shopifyStoreDomain || "") &&
+          /^gid:\/\/shopify\/LineItem\/\d+$/.test(row.shopifyLineItemId || "")) && /^[a-f0-9]{64}$/.test(row.dedupeKey || "");
       if (check.tenantScoped && row[check.field] === null && knownShopifyPurchase) continue;
       const id = objectIdKey(row[check.field]);
       const merchant = objectIdKey(row.merchantId);

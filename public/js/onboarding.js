@@ -29,7 +29,7 @@ requireAuth();
     } catch { /* no saved name */ }
 
     // Lead with the route the merchant chose at sign-up.
-    const preferred = shopify.state === "connected" || platformType === "shopify" ? "shopify"
+    const preferred = shopify.state === "connected" || shopify.lastImportAt || platformType === "shopify" ? "shopify"
       : tiktok.state === "connected" || tiktok.lastImportAt || platformType === "tiktok" ? "tiktok" : "custom";
     document.querySelectorAll("[data-primary-for]").forEach((link) => {
       const isPrimary = link.dataset.primaryFor === preferred;

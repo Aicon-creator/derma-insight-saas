@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, "../public/js/shopify.js"), 
 
 function harness() {
   const ids = ["shopifyConnectForm", "shopifyShop", "shopifyConnectBtn", "shopifySyncBtn", "shopifyRefreshBtn",
-    "shopifyDisconnectBtn", "shopifyStatus", "shopifyResult", "shopifyDataNote"];
+    "shopifyDisconnectBtn", "shopifyStatus", "shopifyResult", "shopifyDataNote", "shopifyLiveRoute"];
   const nodes = Object.fromEntries(ids.map(id => [id, { textContent: "", value: "", disabled: false, handlers: {}, attributes: {},
     addEventListener(type, callback) { this.handlers[type] = callback; }, setAttribute(name, value) { this.attributes[name] = value; } }]));
   const requests = []; const navigations = [];
@@ -24,7 +24,8 @@ test("Settings checks status and disables connections when the server is not con
   const h = harness(); assert.equal(h.nodes.shopifyConnectBtn.disabled, true);
   await h.status({ configured: false });
   assert.equal(h.nodes.shopifyConnectBtn.disabled, true); assert.equal(h.nodes.shopifySyncBtn.disabled, true);
-  assert.match(h.nodes.shopifyStatus.textContent, /CSV imports are available/);
+  assert.match(h.nodes.shopifyStatus.textContent, /upload an order export/);
+  assert.equal(h.nodes.shopifyLiveRoute.hidden, true, "a connection that can't be made isn't offered");
 });
 
 test("valid connection opens Shopify once and prevents duplicate submissions", async () => {
@@ -71,6 +72,7 @@ test("running/reconnect states prevent unsafe sync actions and disconnect remain
   const refresh = h.nodes.shopifyRefreshBtn.handlers.click();
   await h.status({ connected: true, configured: false, reconnectRequired: true, syncStatus: "failed" }); await refresh;
   assert.equal(h.nodes.shopifySyncBtn.disabled, true); assert.equal(h.nodes.shopifyDisconnectBtn.disabled, false);
+  assert.equal(h.nodes.shopifyLiveRoute.hidden, false, "Disconnect stays reachable");
 });
 
 test("disconnect clears access through the API, refreshes status and explains retained imports", async () => {

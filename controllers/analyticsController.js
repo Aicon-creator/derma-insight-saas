@@ -80,6 +80,7 @@ function getMerchantId(req) {
 function sourceNoteFor(merchant) {
   const notes = [];
   if (merchant.shopifyStoreDomain) notes.push("Shopify order sync does not include browsing or cart tracking. Shopify sales use discounted merchandise amounts after refunded/removed units, excluding tax, shipping and general order adjustments; they are not profit. Imported sales are refreshed when you sync.");
+  if (merchant.shopifyLastImportAt) notes.push("Uploaded Shopify orders use item prices after discounts, excluding shipping. They include VAT if your store's prices do. Part refunds are spread across the order's items.");
   if (merchant.tiktokShopId || merchant.tiktokLastImportAt) notes.push("TikTok Shop sales are what buyers paid per item after discounts, excluding shipping. TikTok doesn't share browsing data or buyer emails, so TikTok buyers can't be matched to other customers.");
   return notes.length ? notes.join(" ") : null;
 }

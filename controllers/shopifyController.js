@@ -4,6 +4,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 const shopify = require("../services/shopifyService");
 const sync = require("../services/shopifySync");
+const orderExport = require("../services/shopifyExport");
 
 const COOKIE = "di_shopify_oauth";
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -17,6 +18,7 @@ function safeStatus(merchant, configured) {
     configured, connected: merchant.shopifyConnectionState === "connected",
     shop: merchant.shopifyStoreDomain || null, connectedAt: merchant.shopifyConnectedAt || null,
     lastSyncAt: merchant.shopifyLastSyncAt || null,
+    lastImportAt: merchant.shopifyLastImportAt || null,
     syncStatus: busy ? "running" : merchant.shopifyLastSyncStatus === "running" ? "interrupted" : merchant.shopifyLastSyncStatus || "never",
     summary: safeSummary(merchant.shopifyLastSyncSummary),
     reconnectRequired: merchant.shopifyConnectionState === "reconnect_required",
@@ -33,7 +35,7 @@ function safeSummary(summary) {
 }
 
 const getShopifyStatus = asyncHandler(async (req, res) => {
-  const merchant = await Merchant.findById(req.merchant._id).select("shopifyStoreDomain shopifyConnectionState shopifyConnectedAt shopifyLastSyncAt shopifyLastSyncStatus shopifyLastSyncSummary +shopifyLeaseUntil");
+  const merchant = await Merchant.findById(req.merchant._id).select("shopifyStoreDomain shopifyConnectionState shopifyConnectedAt shopifyLastSyncAt shopifyLastSyncStatus shopifyLastSyncSummary shopifyLastImportAt +shopifyLeaseUntil");
   if (!merchant) throw new AppError("Merchant not found.", 404);
   res.json(safeStatus(merchant, shopify.getShopifyConfig().configured));
 });
@@ -120,6 +122,24 @@ const syncShopifyData = asyncHandler(async (req, res) => {
   }
 });
 
+// Order export from the Shopify admin: works without the live connection.
+const importShopifyExport = asyncHandler(async (req, res) => {
+  if (!req.file?.buffer?.length) throw new AppError("Choose the Shopify order export (CSV) to upload.", 400);
+  const parsed = orderExport.parseOrderExport(req.file.buffer);
+  await orderExport.assertDatabaseReady();
+  const leaseId = crypto.randomBytes(24).toString("hex");
+  const merchant = await Merchant.findOneAndUpdate({ _id: req.merchant._id, ...noLease() },
+    { $set: { shopifyLeaseId: leaseId, shopifyLeaseUntil: new Date(Date.now() + 180000) } }, { new: true, maxTimeMS: 10000 });
+  if (!merchant) throw new AppError("A Shopify sync or import is running. Wait for it to finish, then try again.", 409);
+  try {
+    const summary = await orderExport.persistOrderExport(parsed, merchant._id, { leaseId, deadline: Date.now() + 80000 });
+    await Merchant.updateOne({ _id: merchant._id, shopifyLeaseId: leaseId }, { $set: { shopifyLastImportAt: new Date() } }, { maxTimeMS: 10000 });
+    res.json({ message: "Shopify orders imported.", summary });
+  } finally {
+    await Merchant.updateOne({ _id: merchant._id, shopifyLeaseId: leaseId }, { $unset: { shopifyLeaseId: 1, shopifyLeaseUntil: 1 } }, { maxTimeMS: 10000 }).catch(() => {});
+  }
+});
+
 const disconnectShopify = asyncHandler(async (req, res) => {
   // Disconnect remains available when the integration flag/credentials change.
   const merchant = await Merchant.findOneAndUpdate({ _id: req.merchant._id, ...noLease() }, {
@@ -130,4 +150,4 @@ const disconnectShopify = asyncHandler(async (req, res) => {
   res.json({ message: "Disconnected. Imported records remain available. Uninstall the app in Shopify to remove its permissions there." });
 });
 
-module.exports = { getShopifyStatus, connectShopify, shopifyCallback, syncShopifyData, disconnectShopify, safeStatus, signedCookie, safeSummary };
+module.exports = { getShopifyStatus, connectShopify, shopifyCallback, syncShopifyData, importShopifyExport, disconnectShopify, safeStatus, signedCookie, safeSummary };

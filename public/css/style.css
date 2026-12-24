@@ -1148,7 +1148,7 @@ select:focus-visible,
 .stat-card .stat-value{font-size:20px;font-weight:800}
 
 /* Product table and detail drawer */
-.product-controls{display:flex;gap:0.6rem;align-items:center;margin-bottom:0.8rem}
+.product-controls{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin-bottom:0.8rem}
 .product-controls input[type="search"]{min-width:240px;padding:0.5rem 0.7rem;border-radius:10px;border:1px solid var(--border);background:var(--surface)}
 .product-controls select{min-width:140px;padding:0.46rem 0.6rem;border-radius:10px;border:1px solid var(--border);background:var(--surface)}
 .product-table{border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#fff,#fbfdfe);border:1px solid var(--border)}
@@ -1331,22 +1331,6 @@ button:focus, a:focus, input:focus, select:focus{box-shadow:0 0 0 3px rgba(14,16
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 14px;
-}
-
-.onboarding-actions button {
-  border: none;
-  border-radius: 10px;
-  padding: 12px 18px;
-  font-weight: 700;
-  cursor: pointer;
-  background: #2563eb;
-  color: #ffffff;
-}
-
-.onboarding-actions .secondary-btn {
-  background: #e2e8f0;
-  color: #334155;
-  cursor: not-allowed;
 }
 
 .new-merchant-state small {
@@ -2674,6 +2658,12 @@ body[data-di-active-nav] .alltime-band .insights-grid { grid-template-columns: r
   body[data-di-active-nav] .merchant-btn .merchant-name { max-width: 200px; }
   body[data-di-active-nav] .merchant-btn { flex-shrink: 0; }
 }
+/* Mid-width screens: the page title always keeps its full width; a long shop
+   name is shortened, and the tools wrap, before anything covers the title. */
+@media (min-width: 901px) and (max-width: 1240px) {
+  body[data-di-active-nav] .topbar { grid-template-columns: auto minmax(min-content, 1fr) minmax(0, auto); }
+  body[data-di-active-nav] .merchant-btn .merchant-name { max-width: 110px; }
+}
 /* Top bar: the tools column sizes to its content, so the merchant name isn't cut. */
 @media (min-width: 1241px) {
   body[data-di-active-nav] .topbar { grid-template-columns: minmax(0, 1fr) auto; }
@@ -2990,6 +2980,7 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 .onboarding-help p { margin: 0; color: var(--text-soft); }
 @media (max-width: 600px) {
   .onboarding-step { grid-template-columns: 1fr; gap: 0.5rem; }
+  .onboarding-actions { flex-direction: row; }
   .onboarding-actions .btn { flex: 1 1 100%; text-align: center; }
 }
 
@@ -3020,3 +3011,19 @@ code, kbd, pre, samp { font-family: ui-monospace, SFMono-Regular, Menlo, Consola
 .sample-card p { margin: 0 0 0.5rem; color: var(--text-soft); max-width: 75ch; line-height: 1.55; }
 .sample-card [data-sample-status] { font-weight: 600; color: var(--text); }
 .sample-card[hidden], .sample-card [hidden] { display: none !important; }
+
+/* Sign-in page: a short explanation beside the form for first-time visitors */
+.welcome { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; justify-items: center; }
+.welcome-intro { width: min(100%, 420px); order: 2; color: var(--text-soft); line-height: 1.6; }
+.welcome-intro h2 { margin: 0 0 0.75rem; color: var(--text); font-size: 1.6rem; line-height: 1.2; }
+.welcome-intro p { margin: 0 0 1rem; }
+.welcome-intro ul { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.5rem; }
+@media (min-width: 900px) {
+  .welcome { grid-template-columns: minmax(0, 400px) minmax(0, 420px); gap: 4rem; align-items: center; }
+  .welcome-intro { order: 0; }
+  .welcome-intro h2 { font-size: 2rem; }
+}
+#shopifyImportResult, #tiktokResult { font-weight: 600; color: var(--text); }
+/* Check-ins table: headings wrap on mid-width screens so the buttons aren't cut off. */
+@media (max-width: 1240px) { .checkins-table th { white-space: normal; } }
+.checkins-table .btn { white-space: nowrap; }

@@ -9,6 +9,7 @@
   const status = document.getElementById("shopifyStatus");
   const result = document.getElementById("shopifyResult");
   const note = document.getElementById("shopifyDataNote");
+  const liveRoute = document.getElementById("shopifyLiveRoute");
   let state = null;
   let busy = false;
 
@@ -37,13 +38,16 @@
     busy = true; controls();
     try {
       state = await apiRequest("/api/shopify/status");
+      // Don't offer a connection that can't be made yet, but keep Disconnect reachable.
+      liveRoute.hidden = !state.configured && !state.connected && !state.reconnectRequired;
       if (state.shop) shop.value = state.shop;
-      status.textContent = !state.configured ? "Shopify setup is in progress. CSV imports are available." :
+      status.textContent = !state.configured ? "The live Shopify connection is being set up. Until then, upload an order export from your Shopify admin below." :
         state.reconnectRequired ? "Reconnect your store to restore Shopify access." :
-        state.connected ? `Connected to ${state.shop}.` : "Connect your Shopify store to import its data.";
+        state.connected ? `Connected to ${state.shop}.` : "Connect your Shopify store, or upload an order export.";
       if (state.syncStatus === "running") status.textContent += " A sync is running; refresh its status shortly.";
       if (["failed", "interrupted"].includes(state.syncStatus)) status.textContent += " The last sync did not finish. Some records may be saved; retry after checking the connection.";
       if (state.lastSyncAt) status.textContent += ` Last successful sync: ${new Date(state.lastSyncAt).toLocaleString("en-GB")}.`;
+      if (state.lastImportAt) status.textContent += ` Last order export uploaded: ${new Date(state.lastImportAt).toLocaleString("en-GB")}.`;
       if (state.dataNote) note.textContent = state.dataNote + (state.includeTestOrders ? " Shopify test orders are included in this environment." : " Shopify test orders are excluded.");
       if (state.summary) result.textContent = summaryText(state.summary);
     } catch (error) {

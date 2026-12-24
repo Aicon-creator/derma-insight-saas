@@ -113,6 +113,7 @@ beforeEach(() => {
   mock.method(syncService, "assertDatabaseReady", async () => {});
   for (const [name, model] of Object.entries({ Merchant, Customer, Product, Event, ShopifyOrder })) {
     mock.method(model, "findById", id => query(() => clone(stores[name].find(row => equal(row._id, id)) || null)));
+    mock.method(model, "exists", async filter => stores[name].some(row => matches(row, filter)) ? { _id: 1 } : null);
     mock.method(model, "findOne", filter => query(() => clone(stores[name].find(row => matches(row, filter)) || null)));
     mock.method(model, "find", filter => query(() => clone(stores[name].filter(row => matches(row, filter)))));
     mock.method(model, "findOneAndUpdate", (filter, update, options) => query(() => updateRows(name, filter, update, options).row));

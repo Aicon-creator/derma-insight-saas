@@ -35,6 +35,7 @@ const merchantSchema = new mongoose.Schema(
     shopifyLastSyncAt: { type: Date, default: null },
     shopifyLastSyncStatus: { type: String, enum: ["never", "running", "complete", "failed"], default: "never" },
     shopifyLastSyncSummary: { type: mongoose.Schema.Types.Mixed, default: null },
+    shopifyLastImportAt: { type: Date, default: null },
     shopifyPendingStateHash: { type: String, select: false },
     shopifyPendingShop: { type: String, select: false },
     shopifyPendingExpiresAt: { type: Date, select: false },

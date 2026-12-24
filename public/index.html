@@ -3,17 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign in | Derma Insight</title>
+  <title>Derma Insight | Sales insight for independent skincare shops</title>
+  <meta name="description" content="Sales insight for independent UK skincare shops: revenue, top products and repeat buyers from your own Shopify, TikTok Shop or CSV orders." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body class="auth-shell">
+  <div class="welcome">
+  <section class="welcome-intro" aria-labelledby="welcome-title">
+    <h2 id="welcome-title">See what sells, and who comes back</h2>
+    <p>Derma Insight turns your skincare shop's own orders into a weekly review you can check, line by line.</p>
+    <ul>
+      <li>Revenue, top products and repeat buyers, each with a “Why this number?” explanation</li>
+      <li>Works with Shopify and TikTok Shop order exports, or a CSV from any platform</li>
+      <li>Try it with sample data before you add your own</li>
+    </ul>
+    <p>For independent UK skincare retailers. <a href="./signup.html" class="auth-link">Create an account</a> or <a href="./pricing.html" class="auth-link">see pricing</a>.</p>
+  </section>
   <main class="auth-card" aria-labelledby="login-title">
     <div class="branding">
       <div class="brand-mark" aria-hidden="true">DI</div>
       <span class="brand-name">Derma Insight</span>
     </div>
     <h1 id="login-title">Sign in</h1>
-    <p class="auth-subtitle">Your weekly trading review, built from your own exports and checked against them.</p>
+    <p class="auth-subtitle">Welcome back.</p>
 
     <form id="loginForm" class="form-stack" novalidate>
       <div class="form-field">
@@ -36,10 +49,9 @@
       <a href="./signup.html" class="auth-link">Create one</a>
     </div>
 
-    <p class="auth-meta"><a href="./pricing.html" class="auth-link">See pricing</a></p>
-
     <p id="message" class="message" aria-live="polite"></p>
   </main>
+  </div>
   <footer class="site-footer" aria-label="Site links">
     <a href="./pricing.html">Pricing</a>
     <a href="./contact.html">Contact</a>

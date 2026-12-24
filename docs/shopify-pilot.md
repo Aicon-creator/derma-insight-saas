@@ -75,7 +75,32 @@ or sync; constraints are not created automatically on an existing database.
 
 ## Merchant workflow
 
-Sign up/log in, open **Settings → Shopify connection**, enter the store's
+### Without the live connection: order-export upload
+
+This works now and needs no Shopify app or Render settings. In Shopify the merchant
+goes to **Orders → Export → Export orders** (CSV) and uploads the file unchanged
+in **Settings → Shopify**. Code: `services/shopifyExport.js`.
+
+- Read from the file: order name and ID, email, billing/shipping name, status,
+  currency, subtotal, refunded amount, dates, vendor and item name, quantity, price
+  and discount. Phone numbers, addresses, notes and payment references are ignored.
+- Only `paid` and `partially_refunded` orders that aren't cancelled count. The order
+  subtotal is shared across its items by value; a part refund is taken off the order
+  and spread the same way, because the export doesn't say which item was refunded.
+- Amounts include VAT when the store's prices do. The live sync excludes tax, so
+  figures for the last 60 days change slightly when a store later connects.
+- Orders use the same `gid://shopify/Order/…` identity as the live sync, with
+  `order-export` in place of the store address. The live sync replaces an uploaded
+  order; an upload never overrides a live one. Uploading twice changes nothing.
+- Items are named "Product - Variant". They join an existing product with the full
+  name, or the name without the variant; otherwise each variant becomes a product.
+- Limits: GBP, 5 MB, 20,000 rows, 5,000 orders. A file re-saved by a spreadsheet app
+  may have shortened order IDs and is refused.
+- No new collection or index is needed.
+
+### With the live connection
+
+Sign up/log in, open **Settings → Shopify**, enter the store's
 `myshopify.com` address, and choose **Connect Shopify**. Approve permissions on
 Shopify. The callback returns to Settings; choose **Sync store data**. The result
 shows profile/catalog counts and added/updated/unchanged/retired purchase lines.
