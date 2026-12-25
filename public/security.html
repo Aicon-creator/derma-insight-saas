@@ -15,7 +15,7 @@
       <span class="brand-name">Derma Insight</span>
     </a>
     <h1 id="legal-title">Information security policy</h1>
-    <p class="legal-updated">Last updated: 18 December 2026</p>
+    <p class="legal-updated">Last updated: 25 December 2026</p>
 
     <p class="legal-lead">This policy explains how <span data-site="legalName" data-fallback="the business that operates Derma Insight"></span> protects the data that shops bring into Derma Insight and the data about our own merchant users. It sits alongside our <a href="./privacy.html">privacy notice</a> and <a href="./data-processing.html">data processing terms</a>.</p>
 
@@ -41,7 +41,8 @@
       <ul>
         <li>The application runs on Render's managed hosting. We don't run our own servers; Render runs each service in its own isolated environment, maintains the underlying systems and provides protection against network attacks.</li>
         <li>The database is hosted on MongoDB Atlas. It accepts connections only from addresses on its access list, which is limited to the application's hosting and the founder's own connection, and every connection needs a database username and password.</li>
-        <li>Shop data is stored only in the production database. Test and development work uses separate test databases with fictional data.</li>
+        <li>MongoDB Atlas backs up the database once a day and keeps the last 8 daily copies.</li>
+        <li>Shop data is stored only in the production database and its backups. Test and development work uses separate test databases with fictional data.</li>
       </ul>
     </section>
 
@@ -100,7 +101,7 @@
 
     <section class="legal-section" aria-labelledby="sec-retention">
       <h2 id="sec-retention">9. Retention and deletion</h2>
-      <p>We keep data only as long as our <a href="./privacy.html">privacy notice</a> describes. A merchant can disconnect a store at any time, which deletes its access token. Deleting an account removes the shop's customers, products, orders, events and check-ins and signs out every session.</p>
+      <p>We keep data only as long as our <a href="./privacy.html">privacy notice</a> describes. A merchant can disconnect a store at any time, which deletes its access token. Deleting an account removes the shop's customers, products, orders, events and check-ins and signs out every session. Deleted data stays in the daily backups until newer ones replace them, normally after about 8 days.</p>
     </section>
 
     <section class="legal-section" aria-labelledby="sec-incidents">
