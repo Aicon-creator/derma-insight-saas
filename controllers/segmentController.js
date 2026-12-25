@@ -136,7 +136,9 @@ exports.getCustomerSegments = async (req, res) => {
         email: customer.email,
         skinType,
         concern,
-        totalSpent: Number(stats?.totalSpent || 0),
+        // To the penny, so a customer shown at the threshold also counts as reaching it.
+        // Unit prices such as 36.66 / 3 can otherwise add up to 99.99999999999999.
+        totalSpent: Math.round(Number(stats?.totalSpent || 0) * 100) / 100,
         purchaseCount,
         viewCount,
         addToCartCount,
